@@ -5,7 +5,7 @@
  * `countUserData`；账号查询与增删用 `createUser` / `findUserByName` / `listUsers` /
  * @author zx
  * @date   2026-09-11
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 const { nowStamp, sanitizeUser } = require('../helpers.js');

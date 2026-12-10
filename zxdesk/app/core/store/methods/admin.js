@@ -5,7 +5,7 @@
  * 结构版本、迁移与只读降级状态、备份与导入结果等运行期信息；`storageInfo()` 从中挑出
  * @author zx
  * @date   2026-09-11
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 const fs = require('node:fs');

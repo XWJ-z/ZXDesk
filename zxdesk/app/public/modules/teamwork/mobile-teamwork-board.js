@@ -5,7 +5,7 @@
  * （屏内二级屏，由宿主 `modules/teamwork/mobile.js` 的 `renderCollabBoard()` 画骨架，
  * @author zx
  * @date   2026-10-04
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/开发方案/32-团队协作.md §丁 · §丙-2、core/slots.js、modules/teamwork/mobile-teamwork-page.js
  */
 

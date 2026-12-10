@@ -5,7 +5,7 @@
  * `getIdea` / `ownsIdea` / `createIdea` / `updateIdea`（含归档与「变成任务」的标记）/
  * @author zx
  * @date   2026-09-17
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/19-灵感库.md、docs/公共/开发方案/15-灵感库（闪念捕获）-1期.md、
  */
 const { nowStamp, notFoundErr, badRequest, splitTerms } = require('../../core/store/helpers.js');

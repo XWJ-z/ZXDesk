@@ -6,7 +6,7 @@
  * `store/methods/stats.js` 通过 `modules/registry.js` 的 `exportFragments()` 把各模块的
  * @author zx
  * @date   2026-11-07
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/29-加密信息.md、03-数据安全与备份.md、docs/公共/开发方案/42-加密信息.md
  */
 

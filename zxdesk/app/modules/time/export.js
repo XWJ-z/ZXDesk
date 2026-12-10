@@ -5,7 +5,7 @@
  * `modules/registry.js` 的 `exportFragments()` 合并各模块的片段 —— **搬走一个模块目录…
  * @author zx
  * @date   2026-10-05
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/27-番茄钟与日程表.md、03-数据安全与备份.md
  */
 

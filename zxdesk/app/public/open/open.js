@@ -6,7 +6,7 @@
  *
  * @author zx
  * @date   2026-11-08
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/开发方案/2026-11-08-0.9.8-第6轮修改.md §六~§十一、docs/公共/架构文档/29-加密信息.md
  */
 import { BASE } from '../core/api.js';

@@ -5,7 +5,7 @@
  * 地基（`core/store/schema/index.js` 的 `assertModules()`）只认「一个模块一份 `.tables`」，
  * @author zx
  * @date   2026-10-05
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/27-番茄钟与日程表.md、06-课表.md、21-番茄钟.md、24-行程.md
  */
 

@@ -6,7 +6,7 @@
  *
  * @author zx
  * @date   2026-11-16
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/31-快手下载器.md、独立仓 03-KSD/API.md
  */
 

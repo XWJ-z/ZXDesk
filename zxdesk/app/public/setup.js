@@ -5,7 +5,7 @@
  * 先调 `POST /api/auth/password`，名字真的改了再调 `PUT /api/auth/username`，然后回 `/`。
  * @author zx
  * @date   2026-10-27
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/04-多用户与账号.md
  */
 

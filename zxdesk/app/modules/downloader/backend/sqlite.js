@@ -6,7 +6,7 @@
  * 「同名同参」由 `core/store/backend/index.js` 在加载时比对，少一个 / 打错名 / 形参个数不一致 = 启动即抛。
  * @author zx
  * @date   2026-11-15
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/31-快手下载器.md、02-存储层与数据模型.md
  */
 

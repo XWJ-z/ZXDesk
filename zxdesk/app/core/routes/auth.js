@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-12
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/04-多用户与账号.md
  */
 'use strict';

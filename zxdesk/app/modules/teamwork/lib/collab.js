@@ -5,7 +5,7 @@
  * ① `taskShareGuard(uid, projectId)`：**全项目唯一的判权判据**，回答
  * @author zx
  * @date   2026-10-03
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/05-任务板.md、docs/公共/开发方案/31-协作与共享任务.md
  */
 

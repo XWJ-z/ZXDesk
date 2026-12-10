@@ -5,7 +5,7 @@
  * `VIEW_MAX`（一个人最多几套分类）/ `VIEW_NAME_MAX`（分类名多长）/ `TAG_MAX`（用途名多长）。
  * @author zx
  * @date   2026-09-21
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/23-记账.md、docs/公共/开发方案/20-记账1期-资产管家.md
  */
 

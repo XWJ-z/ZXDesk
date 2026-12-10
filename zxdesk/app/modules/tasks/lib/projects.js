@@ -5,7 +5,7 @@
  * `updateProject` / `deleteProject`，以及归属判定 `ownsProject` 与写操作前的
  * @author zx
  * @date   2026-09-11
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md、docs/公共/架构文档/05-任务板.md
  */
 const { today, nowStamp, clampRange } = require('../../../core/store/helpers.js');

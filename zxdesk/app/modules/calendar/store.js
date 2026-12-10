@@ -5,7 +5,7 @@
  * ＋ 还有「人生日历」的两项设置）/
  * @author zx
  * @date   2026-09-18
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/22-日历.md、docs/公共/开发方案/18-日历-1期.md、docs/公共/开发方案/24-记账4期-图表趋势与导出联动.md
  */
 const { addDays, badRequest, notFoundErr } = require('../../core/store/helpers.js');

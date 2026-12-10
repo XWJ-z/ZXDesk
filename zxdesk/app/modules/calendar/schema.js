@@ -5,7 +5,7 @@
  * 起止时刻 + 备注）与 `calendar_prefs`（每账号一行：**四个**只读图层的开关 ＋ ****
  * @author zx
  * @date   2026-09-18
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/22-日历.md、docs/公共/开发方案/18-日历-1期.md
  */
 module.exports = {

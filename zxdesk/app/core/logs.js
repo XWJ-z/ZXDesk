@@ -5,7 +5,7 @@
  * `app.log`       —— 应用日志。⚠️ 它**不是本模块写的**：`cmd/main` 把进程 stdout
  * @author zx
  * @date   2026-09-28
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/01-架构总览.md、docs/公共/架构文档/18-ai辅助任务.md
  */
 

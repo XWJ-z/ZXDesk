@@ -5,7 +5,7 @@
  * `pomodoroStart` / `pomodoroBreak`（休息） / `pomodoroPause` / `pomodoroResume` /
  * @author zx
  * @date   2026-09-18
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/21-番茄钟.md、docs/公共/开发方案/17-番茄钟-1期.md
  */
 const { badRequest, notFoundErr } = require('../../../core/store/helpers.js');

@@ -5,7 +5,7 @@
  * `time_timetable_periods`（逐节时间）、`time_timetable_courses`（课程）、`time_timetable_sessions`（课次）、
  * @author zx
  * @date   2026-09-10
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md、docs/公共/架构文档/06-课表.md
  */
 module.exports = {

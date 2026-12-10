@@ -5,7 +5,7 @@
  * 第三块屏（`#teamwork-screen-slot`）的内容区让给本片段：顶栏（返回钮 / 名字 / 副标题）
  * @author zx
  * @date   2026-09-16
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/18-ai辅助任务.md、docs/公共/开发方案/11-AI辅助任务-1期.md、core/slots.js
  */
 

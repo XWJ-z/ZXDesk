@@ -5,7 +5,7 @@
  * `listSecretItems()`（列表，**只回标题**）、`getSecretItem()`（单条，含正文）、
  * @author zx
  * @date   2026-11-07
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/29-加密信息.md、16-密码库.md、docs/公共/开发方案/42-加密信息.md
  */
 const fs = require('node:fs');

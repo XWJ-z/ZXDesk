@@ -5,7 +5,7 @@
  * `teamwork_friendships`（好友关系，**双向两行**）/ `teamwork_conversations`（会话）/
  * @author zx
  * @date   2026-09-12
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/17-对话.md、docs/公共/开发方案/06-对话-1期.md
  */
 module.exports = {

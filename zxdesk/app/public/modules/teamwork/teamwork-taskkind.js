@@ -5,7 +5,7 @@
  * 窗口任务的两个时刻 ＋ 周期任务的循环规则。电脑端与手机端**同一份**：
  * @author zx
  * @date   2026-10-21
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/17-对话.md、05-任务板.md、modules/tasks/shared.js
  */
 

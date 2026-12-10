@@ -5,7 +5,7 @@
  * `hashPassword()` / `verifyPassword()` 负责 scrypt 口令散列与校验；
  * @author zx
  * @date   2026-09-10
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/04-多用户与账号.md
  */
 

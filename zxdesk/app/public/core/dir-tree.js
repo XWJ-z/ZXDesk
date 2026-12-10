@@ -6,7 +6,7 @@
  *
  * @author zx
  * @date   2026-11-10
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md、29-加密信息.md
  */
 import { esc } from './dom.js';

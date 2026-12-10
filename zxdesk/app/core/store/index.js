@@ -5,7 +5,7 @@
  * （SQLite 优先、失败降级 JSON、库文件本来就在却打不开时转只读）、写闸门 `_assertWritable()`、
  * @author zx
  * @date   2026-09-11
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 

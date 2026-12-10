@@ -5,7 +5,7 @@
  * （`backlog` / `unstarted` / `started` / `completed` / `cancelled`），
  * @author zx
  * @date   2026-10-04
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/开发方案/32-团队协作.md、docs/公共/架构文档/05-任务板.md
  */
 

@@ -6,7 +6,7 @@
  *
  * @author zx
  * @date   2026-10-29
- * @since 0.9.9
+ * @since 0.9.11
  */
 const PREFIX = 'zxdesk.cache.v1:';
 

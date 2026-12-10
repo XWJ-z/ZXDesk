@@ -5,7 +5,7 @@
  * `daily_tasks`（日常任务）、`task_occurrences`（起：周期任务的打卡记录），
  * @author zx
  * @date   2026-09-10
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md、docs/公共/架构文档/17-对话.md
  */
 module.exports = {

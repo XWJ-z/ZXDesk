@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-09-22
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/开发方案/21-记账2期-记账.md（决策 4）、docs/公共/架构文档/03-数据安全.md
  */
 'use strict';

@@ -5,7 +5,7 @@
  * `summary` 汇总原先那版首页看板所需的全部口径，`dashboard`按日期区间汇总
  * @author zx
  * @date   2026-09-11
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 const { today, nowStamp, addDays, numOr, sanitizeUser } = require('../helpers.js');

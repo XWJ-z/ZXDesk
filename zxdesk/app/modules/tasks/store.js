@@ -5,7 +5,7 @@
  * 合成**一张方法表**交给 `store/index.js` 装配到 Store 原型上。
  * @author zx
  * @date   2026-09-14
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md、docs/公共/架构文档/05-任务板.md、docs/公共/开发方案/09-模块化重构.md
  */
 const { today } = require('../../core/store/helpers.js');

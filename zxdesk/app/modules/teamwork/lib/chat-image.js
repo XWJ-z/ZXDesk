@@ -7,7 +7,7 @@
  * `IMAGE_EXT_WHITELIST` / `IMAGE_MIME`：只收位图，MIME 由**服务端**按扩展名派生；
  * @author zx
  * @date   2026-10-25
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/17-对话.md（§12.14）、13-决策记录.md（决策 139）
  */
 

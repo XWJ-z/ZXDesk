@@ -5,7 +5,7 @@
  *
  * @author zx
  * @date   2026-11-10
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/07-前端-电脑版与手机版.md
  */
 import { esc, formatBytes } from './dom.js';

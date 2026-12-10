@@ -5,7 +5,7 @@
  * 结束时刻 + 状态 + 累计暂停）与 `time_pomodoro_prefs`（每账号一行：三个时长与轮次），
  * @author zx
  * @date   2026-09-18
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/21-番茄钟.md、docs/公共/开发方案/17-番茄钟-1期.md
  */
 module.exports = {

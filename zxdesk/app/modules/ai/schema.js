@@ -5,7 +5,7 @@
  * `ai_chats`（AI 会话，一期每账号一条默认会话）、`ai_messages`（AI 消息，2 期起带对话分段）、
  * @author zx
  * @date   2026-09-15
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/18-ai辅助任务.md、docs/公共/开发方案/11-AI辅助任务-1期.md、docs/公共/开发方案/14-AI辅助任务-2期.md
  */
 module.exports = {

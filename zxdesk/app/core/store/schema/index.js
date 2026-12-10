@@ -6,7 +6,7 @@
  * `createAll()` / `tableNames()` / `rebuildOrder()` / `normalizeOf()` / `ensureColumns()` /
  * @author zx
  * @date   2026-09-10
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md、docs/公共/开发方案/21-记账2期-记账.md（决策 3）
  */
 

@@ -5,7 +5,7 @@
  * + **逐条挂上寿命口径** + **排序** + 汇总）/ `getHardware` / `ownsHardware` / `createHardware` /
  * @author zx
  * @date   2026-09-12
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/15-数码管理.md、docs/公共/架构文档/26-个人资产管理.md、docs/公共/开发方案/04-NAS硬件管理-1期.md
  */
 const { nowStamp, today, notFoundErr, badRequest, splitTerms } = require('../../core/store/helpers.js');

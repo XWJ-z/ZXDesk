@@ -5,7 +5,7 @@
  * `exportWholeBackup()` 整体备份：把**全库所有账号**的数据打成一份 JSON 快照；
  * @author zx
  * @date   2026-09-12
- * @since 0.9.9
+ * @since 0.9.11
  * 相关：docs/公共/架构文档/03-数据安全.md
  */
 
