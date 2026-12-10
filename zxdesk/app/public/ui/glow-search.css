@@ -1,0 +1,404 @@
+/* 发光搜索框 —— 流转光环的搜索输入，移植自 UI 组件库「08-搜索 / 发光搜索框」。
+ *
+ * 用法：把 README 里那段标记放进页面骨架，颜色与尺寸只改下面那组变量。
+ * 本版按工作台的浅色页面取值：静息时只是一个白底细描边的搜索框，
+ * 光环在悬停 / 聚焦时才亮起来 —— 常亮的外圈辉光放在浅色页面上会糊成一团。
+ * 高度是固定像素：改高度要连图标与清空键的几处偏移一起改，见 README「已知限制」。
+ */
+
+.zx-search {
+  /* 尺寸：宽度可随意改；高度改了要同步改图标 / 清空键的偏移（下面都按高度算） */
+  --gs-w: 260px;
+  --gs-h: 44px;
+
+  /* 色板 */
+  --gs-bg: #ffffff;
+  --gs-ink: var(--zx-ink);
+  --gs-ink-dim: #8b94a3;
+  --gs-accent: var(--zx-brand);
+  --gs-mask: var(--zx-bg);
+  --gs-fade: #ffffff;
+  --gs-ring: #e6e9f0;
+  --gs-ring-a: var(--zx-brand-2);
+  --gs-edge-a: #a5b4fc;
+  --gs-edge-b: #93c5fd;
+  --gs-halo-a: #818cf8;
+  --gs-halo-b: #60a5fa;
+  --gs-btn-a: #f5f7fb;
+  --gs-btn-b: #ffffff;
+  --gs-btn-c: #eef0ff;
+  --gs-btn-line: #c7d2fe;
+  --gs-act-ink: var(--zx-brand);
+  --gs-svg-a: #4f46e5;
+  --gs-svg-b: #6366f1;
+  --gs-svg-c: #3b82f6;
+  /* 光环转一段的时长：悬停换一段，聚焦慢慢转整圈 */
+  --gs-turn: 2s;
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+}
+
+/* 组件自带盒子模型，不依赖宿主页面的全局重置 */
+.zx-search,
+.zx-search *,
+.zx-search *::before,
+.zx-search *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- 背景光层：由外到内四圈 ---------- */
+.zx-search__glow,
+.zx-search__white,
+.zx-search__border,
+.zx-search__dark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+/* 一圈光都**静息收起**：只留输入框自己那条细描边，悬停 / 聚焦时才亮
+   （常亮的光环在浅色页面上会变成两团彩色糊边，看着像渲染错位） */
+.zx-search__dark,
+.zx-search__white,
+.zx-search__border {
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+.zx-search__glow {
+  width: calc(var(--gs-w) + 40px);
+  height: calc(var(--gs-h) + 60px);
+  border-radius: 12px;
+  filter: blur(26px);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+.zx-search__dark {
+  width: calc(var(--gs-w) + 11px);
+  height: calc(var(--gs-h) + 8px);
+  border-radius: 12px;
+  filter: blur(3px);
+}
+
+.zx-search__white {
+  width: calc(var(--gs-w) + 6px);
+  height: calc(var(--gs-h) + 6px);
+  border-radius: 10px;
+  filter: blur(2px);
+}
+
+.zx-search__border {
+  width: calc(var(--gs-w) + 2px);
+  height: calc(var(--gs-h) + 2px);
+  border-radius: 11px;
+  filter: blur(0.5px);
+}
+
+/* 每层内部一张超大的锥形渐变，靠旋转角度决定露出哪一段光 */
+.zx-search__glow::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 999px;
+  height: 999px;
+  transform: translate(-50%, -50%) rotate(60deg);
+  background-image: conic-gradient(
+    var(--gs-mask),
+    var(--gs-ring-a) 5%,
+    var(--gs-mask) 38%,
+    var(--gs-mask) 50%,
+    var(--gs-accent) 60%,
+    var(--gs-mask) 87%
+  );
+  transition: transform var(--gs-turn);
+}
+
+.zx-search__dark::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%) rotate(82deg);
+  background-image: conic-gradient(
+    transparent,
+    var(--gs-edge-a),
+    transparent 10%,
+    transparent 50%,
+    var(--gs-edge-b),
+    transparent 60%
+  );
+  transition: transform var(--gs-turn);
+}
+
+.zx-search__white::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%) rotate(83deg);
+  filter: brightness(1.4);
+  background-image: conic-gradient(
+    transparent,
+    var(--gs-halo-a),
+    transparent 8%,
+    transparent 50%,
+    var(--gs-halo-b),
+    transparent 58%
+  );
+  transition: transform var(--gs-turn);
+}
+
+.zx-search__border::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%) rotate(70deg);
+  filter: brightness(1.3);
+  background-image: conic-gradient(
+    var(--gs-ring),
+    var(--gs-ring-a) 5%,
+    var(--gs-ring) 14%,
+    var(--gs-ring) 50%,
+    var(--gs-accent) 60%,
+    var(--gs-ring) 64%
+  );
+  transition: transform var(--gs-turn);
+}
+
+/* 悬停 / 聚焦：四层光一起亮起，各自转到背面换一段 */
+.zx-search:hover .zx-search__glow,
+.zx-search:focus-within .zx-search__glow {
+  opacity: 0.3;
+}
+
+.zx-search:hover .zx-search__dark,
+.zx-search:hover .zx-search__white,
+.zx-search:hover .zx-search__border,
+.zx-search:focus-within .zx-search__dark,
+.zx-search:focus-within .zx-search__white,
+.zx-search:focus-within .zx-search__border {
+  opacity: 1;
+}
+
+.zx-search:hover .zx-search__glow::before {
+  transform: translate(-50%, -50%) rotate(-120deg);
+}
+
+.zx-search:hover .zx-search__dark::before {
+  transform: translate(-50%, -50%) rotate(-98deg);
+}
+
+.zx-search:hover .zx-search__white::before {
+  transform: translate(-50%, -50%) rotate(-97deg);
+}
+
+.zx-search:hover .zx-search__border::before {
+  transform: translate(-50%, -50%) rotate(-110deg);
+}
+
+/* 聚焦：光环慢慢转一整圈 */
+.zx-search:focus-within .zx-search__glow::before {
+  transform: translate(-50%, -50%) rotate(420deg);
+  transition: transform 4s;
+}
+
+.zx-search:focus-within .zx-search__dark::before {
+  transform: translate(-50%, -50%) rotate(442deg);
+  transition: transform 4s;
+}
+
+.zx-search:focus-within .zx-search__white::before {
+  transform: translate(-50%, -50%) rotate(443deg);
+  transition: transform 4s;
+}
+
+.zx-search:focus-within .zx-search__border::before {
+  transform: translate(-50%, -50%) rotate(430deg);
+  transition: transform 4s;
+}
+
+/* ---------- 主控件 ---------- */
+.zx-search__main {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.zx-search__input {
+  width: var(--gs-w);
+  height: var(--gs-h);
+  padding: 0 calc(var(--gs-h) * 0.95);
+  /* 静息时就是这条细描边（与页面里其它输入框同一个灰），光环只在交互时叠在外面 */
+  border: 1px solid var(--gs-ring);
+  border-radius: 10px;
+  background: var(--gs-bg);
+  color: var(--gs-ink);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.zx-search__input::placeholder {
+  color: var(--gs-ink-dim);
+}
+
+.zx-search__input:focus {
+  outline: none;
+}
+
+/* 聚焦要看得见：光环转起来要几秒，键盘用户等不了那么久 */
+.zx-search:focus-within .zx-search__input {
+  box-shadow: inset 0 0 0 2px var(--gs-accent);
+}
+
+/* 左端渐隐：长文字滑到放大镜下面时淡出 */
+.zx-search__input-mask {
+  position: absolute;
+  top: calc((var(--gs-h) - 18px) / 2);
+  left: calc(var(--gs-h) * 0.95 + 8px);
+  width: 84px;
+  height: 18px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--gs-fade));
+}
+
+.zx-search__main:focus-within > .zx-search__input-mask {
+  display: none;
+}
+
+/* ---------- 清空键：有字才露出来 ---------- */
+.zx-search__clear {
+  position: absolute;
+  top: calc((var(--gs-h) - 30px) / 2);
+  right: 7px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: linear-gradient(180deg, var(--gs-btn-a), var(--gs-btn-b), var(--gs-btn-c));
+  color: var(--gs-act-ink);
+  font: inherit;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  isolation: isolate;
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+.zx-search__clear svg {
+  width: 16px;
+  height: 16px;
+}
+
+.zx-search.is-filled .zx-search__clear {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.zx-search__clear-ring {
+  position: absolute;
+  top: calc((var(--gs-h) - 32px) / 2);
+  right: 6px;
+  width: 34px;
+  height: 32px;
+  overflow: hidden;
+  border-radius: 8px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease);
+}
+
+.zx-search.is-filled .zx-search__clear-ring {
+  opacity: 1;
+}
+
+.zx-search__clear-ring::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 600px;
+  height: 600px;
+  transform: translate(-50%, -50%) rotate(90deg);
+  filter: brightness(1.35);
+  background-image: conic-gradient(
+    transparent,
+    var(--gs-btn-line),
+    transparent 50%,
+    transparent 50%,
+    var(--gs-btn-line),
+    transparent
+  );
+  animation: zx-search-spin 4s linear infinite;
+}
+
+/* ---------- 左侧放大镜 ---------- */
+.zx-search__icon {
+  position: absolute;
+  top: calc((var(--gs-h) - 20px) / 2);
+  left: calc(var(--gs-h) * 0.32);
+  display: flex;
+  pointer-events: none;
+}
+
+.zx-search__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 内联 SVG 的渐变停靠点走变量，颜色仍只在上面那组色板里 */
+.zx-search__stop-a {
+  stop-color: var(--gs-svg-a);
+}
+
+.zx-search__stop-b {
+  stop-color: var(--gs-svg-b);
+}
+
+.zx-search__stop-c {
+  stop-color: var(--gs-svg-c);
+}
+
+@keyframes zx-search-spin {
+  100% {
+    transform: translate(-50%, -50%) rotate(450deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zx-search__glow,
+  .zx-search__glow::before,
+  .zx-search__dark::before,
+  .zx-search__white::before,
+  .zx-search__border::before {
+    transition: none;
+  }
+
+  .zx-search__clear-ring::before {
+    animation: none;
+  }
+}

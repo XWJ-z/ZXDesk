@@ -1,0 +1,81 @@
+/* 层叠渐变按钮 —— 玻璃键：上白下浅灰的渐变面 ＋ 顶部一道高光 ＋ 一圈细描边 ＋ 很浅的投影。
+ *
+ * 移植自 UI 组件库「01-基础 / 层叠渐变按钮」。本版是**单元素**实现：原稿三层套娃
+ * （div > button > span），放进表格行、卡片角这些一排小键里会多一层包裹节点、还顶高行高。
+ * 这里用「渐变面当底 ＋ inset 顶部高光当白面 ＋ 1px 描边当外圈」复现同一套观感 ——
+ * 标记只要在既有 <button> 上加一个类。
+ * ⚠️ 原稿那种「外圈半透明描边 + 白面」在白卡上会亮成一枚贴纸（与背景割裂），
+ *    所以外圈压成 1px 细线、面改成上白下浅灰：深浅落在页面既有按钮那一档里。
+ * 用法：<button class="zx-gloss">复制路径</button>；小号加 --sm，危险动作用 --danger。
+ */
+
+.zx-gloss {
+  /* 色板：面（上→下）/ 描边 / 字色 */
+  --gl-face-top: #ffffff;
+  --gl-face-bottom: #f2f3f7;
+  --gl-line: #e3e6ec;
+  --gl-ink: var(--zx-ink);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--gl-line);
+  border-radius: 9px;
+  background: linear-gradient(to bottom, var(--gl-face-top), var(--gl-face-bottom));
+  color: var(--gl-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  /* 顶部一道高光（原稿的「白面」）＋ 一层几乎看不见的投影 */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(16, 24, 40, 0.06);
+}
+
+.zx-gloss:hover {
+  --gl-face-bottom: #e8eaf1;
+  --gl-line: #d6dae4;
+}
+
+.zx-gloss:active {
+  --gl-face-top: #f2f3f7;
+  --gl-face-bottom: #e6e8ef;
+  box-shadow:
+    inset 0 1px 2px rgba(16, 24, 40, 0.08),
+    0 0 0 rgba(0, 0, 0, 0);
+}
+
+.zx-gloss:focus-visible {
+  outline: 2px solid var(--zx-brand);
+  outline-offset: 1px;
+}
+
+.zx-gloss:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* 小号：日志行 / 模块卡右侧 / 成员行 / 授权行 */
+.zx-gloss--sm {
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+/* 危险动作：浅红面 ＋ 红字 */
+.zx-gloss--danger {
+  --gl-face-top: #ffffff;
+  --gl-face-bottom: #fdeef0;
+  --gl-line: #f2d5da;
+  --gl-ink: var(--zx-danger-ink);
+}
+
+.zx-gloss--danger:hover {
+  --gl-face-bottom: #fbe3e6;
+  --gl-line: #eab9c0;
+}

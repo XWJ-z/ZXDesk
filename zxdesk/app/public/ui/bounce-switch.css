@@ -1,0 +1,148 @@
+/* 渐变弹性开关 —— 拟态渐变轨道 ＋ 带挤压回弹的滑块。
+ *
+ * 来源：PublicMaterial/UI组件库/03-选择/渐变弹性开关（Uiverse.io，作者 msadakousema，MIT）。
+ * 相对原稿：宿主是**整块可点的行 / 卡片**（HTML 不许按钮套按钮），所以不带 label+input，
+ * 仍是单颗 <span class="set-switch">，状态由 `.on` 类驱动（与 glossy-button.css 的单元素改法同一先例）。
+ * 尺寸全部按 em 算，改 `--bs-unit`（默认 12px ⇒ 42×24）即整体缩放。
+ */
+
+.set-switch {
+  /* 尺寸基准：改这一个值，整套等比缩放 */
+  --bs-unit: 12px;
+
+  /* 轨道渐变 */
+  --bs-track-a: #05668d;
+  --bs-track-b: rgba(66, 122, 161, 1);
+  --bs-track-c: rgba(235, 242, 250, 1);
+
+  /* 滑块渐变 */
+  --bs-dot-a: rgba(235, 242, 250, 1);
+  --bs-dot-b: rgba(137, 149, 164, 1);
+  --bs-dot-c: rgba(20, 30, 42, 1);
+
+  /* 内阴影（未选中 / 选中） */
+  --bs-inset: rgba(235, 242, 250, 0.42);
+  --bs-inset-on-a: rgba(47, 88, 116, 0.7);
+  --bs-inset-on-b: #067cab;
+
+  /* 滑块投影（未选中 / 选中） */
+  --bs-dot-shadow-a: rgba(100, 116, 133, 0.5);
+  --bs-dot-shadow-b: rgba(235, 242, 250, 0.4);
+  --bs-dot-on-a: #2f5874;
+  --bs-dot-on-b: #067cab;
+
+  /* 动效 */
+  --bs-track-dur: 0.5s;
+  --bs-track-ease: cubic-bezier(0.24, 0.51, 0.32, 0.98);
+  --bs-dot-dur: 0.4s;
+  --bs-dot-ease: cubic-bezier(0.7, 0.34, 0.5, 1);
+
+  flex: none;
+  position: relative;
+  display: inline-block;
+  width: 3.5em;
+  height: 2em;
+  font-size: var(--bs-unit);
+  vertical-align: middle;
+  border-radius: 30px;
+  background: linear-gradient(
+    63deg,
+    var(--bs-track-a) 0%,
+    var(--bs-track-b) 36%,
+    var(--bs-track-c) 94%
+  );
+  background-size: 300% 300%;
+  background-position: right center;
+  box-shadow:
+    inset 3px 3px 3px var(--bs-inset),
+    inset -4px -4px 4px var(--bs-inset);
+  transition:
+    background-position var(--bs-track-dur) var(--bs-track-ease),
+    box-shadow var(--bs-track-dur) var(--bs-track-ease);
+}
+
+/* 自己就是按键的那种（成员管理「自主注册」）：把 <button> 的默认边框与内边距抹平 */
+button.set-switch {
+  padding: 0;
+  border: 0;
+  appearance: none;
+  cursor: pointer;
+}
+
+button.set-switch:focus-visible {
+  outline: 2px solid var(--zx-brand);
+  outline-offset: 3px;
+}
+
+.set-switch i {
+  position: absolute;
+  bottom: 0.3em;
+  left: 0.3em;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 20px;
+  background: linear-gradient(
+    127deg,
+    var(--bs-dot-a) 0%,
+    var(--bs-dot-b) 66%,
+    var(--bs-dot-c) 100%
+  );
+  background-size: 350% 250%;
+  background-position: left center;
+  box-shadow:
+    3px 3px 4px var(--bs-dot-shadow-a),
+    -3px -3px 4px var(--bs-dot-shadow-b);
+  transition:
+    transform var(--bs-dot-dur) var(--bs-dot-ease),
+    background-size var(--bs-dot-dur) var(--bs-dot-ease),
+    background-position var(--bs-dot-dur) var(--bs-dot-ease),
+    box-shadow var(--bs-dot-dur) var(--bs-dot-ease);
+}
+
+.set-switch.on {
+  background-position: top left;
+  box-shadow:
+    inset 3px 3px 3px var(--bs-inset-on-a),
+    inset -4px -4px 4px var(--bs-inset-on-b);
+}
+
+/* ⚠️ 原稿的「未选中态入场回弹」没有照搬：设置页每切一栏都会重画整块，
+   关着的开关会跟着抖一遍。这里只在**翻到开**时弹一次，关回去走平滑过渡。 */
+.set-switch.on i {
+  transform: translateX(1.5em) scale(1.15);
+  background-size: 380% 300%;
+  background-position: right;
+  box-shadow:
+    3px 3px 4px var(--bs-dot-on-a),
+    -2px -2px 3px var(--bs-dot-on-b);
+  animation: zx-bounce-in var(--bs-dot-dur) ease;
+}
+
+@keyframes zx-bounce-in {
+  0% {
+    transform: translateX(0) scale(1);
+  }
+
+  50% {
+    transform: translateX(1.7em) scaleX(0.8) scaleY(1.2);
+  }
+
+  75% {
+    transform: translateX(1.45em) scaleX(1.1) scaleY(0.9);
+  }
+
+  100% {
+    transform: translateX(1.5em) scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .set-switch,
+  .set-switch i {
+    transition: none;
+  }
+
+  .set-switch.on i {
+    animation: none;
+  }
+}

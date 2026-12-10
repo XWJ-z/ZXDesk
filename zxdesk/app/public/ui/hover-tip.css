@@ -1,0 +1,99 @@
+/* 悬停气泡提示 —— 一枚小圆问号，悬停 / 聚焦时上方升起带尖角的气泡，装长文本。
+ *
+ * 移植自 UI 组件库「06-弹层 / 悬停气泡提示」，用在设置页里那些「一句话说不完、
+ * 常驻又占三行」的说明上：短句留在页面上，全文收进气泡。
+ * 用法：<button class="zx-tip" type="button"><span aria-hidden="true">?</span>
+ *        <span class="zx-tip__bubble">全文</span></button>
+ * ⚠️ 气泡里的字就是按钮的可读名（组件原稿的约定）⇒ 浏览器/读屏用户 Tab 到它就能读到全文，
+ *    不需要再写 aria-label（写了反而会把全文盖掉）。
+ */
+
+.zx-tip {
+  /* 尺寸 */
+  --tip-size: 18px;
+
+  /* 色板 */
+  --tip-bg: #ffffff;
+  --tip-ink: var(--zx-ink);
+  --tip-line: #e6e9f0;
+  --tip-shadow: 0 8px 24px rgba(16, 24, 40, 0.14);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tip-size);
+  height: var(--tip-size);
+  margin-left: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--zx-brand);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: 0.1em;
+  cursor: help;
+  isolation: isolate;
+}
+
+.zx-tip:focus-visible {
+  outline: 2px solid var(--zx-brand);
+  outline-offset: 2px;
+}
+
+/* 气泡：向上开，宽度随内容但封顶（长句要能折行，不能像原稿那样一条横线） */
+.zx-tip__bubble {
+  position: absolute;
+  bottom: calc(100% + 9px);
+  left: 50%;
+  z-index: 5;
+  width: max-content;
+  max-width: 320px;
+  padding: 9px 12px;
+  border: 1px solid var(--tip-line);
+  border-radius: 8px;
+  background: var(--tip-bg);
+  color: var(--tip-ink);
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.7;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: normal;
+  box-shadow: var(--tip-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+
+/* 尖角：一只旋转 45° 的小方块，只画右侧与下侧的边 */
+.zx-tip__bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--tip-bg);
+  border-right: 1px solid var(--tip-line);
+  border-bottom: 1px solid var(--tip-line);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.zx-tip:hover .zx-tip__bubble,
+.zx-tip:focus-visible .zx-tip__bubble {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zx-tip__bubble {
+    transition: none;
+  }
+}

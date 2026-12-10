@@ -1,0 +1,24 @@
+/* 矢量图标 —— 界面上的图标一律内联 SVG，不再用 emoji。
+ *
+ * 用法：<svg class="ui-ico" width="16" height="16" … stroke="currentColor">，
+ * 尺寸由每个图标的 width / height 属性给，颜色跟着父级的 color 走。
+ * ⛔ 图标的形状与颜色都不写死在 CSS 里：同一份样式要能用在不同大小的位置。
+ */
+
+.ui-ico {
+  flex: none;
+  vertical-align: -0.125em;
+}
+
+/* 图标表本身不占位、不进无障碍树（图形由 <use> 引用出去） */
+.ui-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* 强调色图标（例如设置页屏头那颗齿轮） */
+.ui-ico--brand {
+  color: var(--zx-brand);
+}
