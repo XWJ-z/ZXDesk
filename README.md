@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<a href="https://github.com/XWJ-z/ZXDesk/releases/download/v0.9.9/zxdesk-0.9.9.fpk"><img src="https://img.shields.io/badge/%E9%A3%9E%E7%89%9B%E5%BA%94%E7%94%A8%E5%8C%85-zxdesk--0.9.9.fpk%20%C2%B7%20%E7%BA%A62.9MB-2ea44f?style=for-the-badge&logo=linux&logoColor=white" alt="下载 fnOS 应用包"/></a>
+<a href="https://github.com/XWJ-z/ZXDesk/releases/download/v0.9.11/zxdesk-0.9.11.fpk"><img src="https://img.shields.io/badge/%E9%A3%9E%E7%89%9B%E5%BA%94%E7%94%A8%E5%8C%85-zxdesk--0.9.11.fpk%20%C2%B7%20%E7%BA%A63.1MB-2ea44f?style=for-the-badge&logo=linux&logoColor=white" alt="下载 fnOS 应用包"/></a>
 
 <a href="https://github.com/XWJ-z/ZXDesk/releases/download/v0.9.9/ksdownloader-1.6.0-002.fpk"><img src="https://img.shields.io/badge/%E5%BF%AB%E6%89%8B%E4%BD%9C%E5%93%81%E4%B8%8B%E8%BD%BD%E5%99%A8-ksdownloader--1.6.0--002.fpk%20%C2%B7%20%E7%BA%A634MB-8b5cf6?style=for-the-badge&logo=linux&logoColor=white" alt="下载快手作品下载器"/></a>
 
@@ -29,15 +29,15 @@
 
 <br>
 
-<a href="https://github.com/XWJ-z/ZXDesk/releases/download/v0.9.8/zxdesk-android-0.3.2-debug.apk"><img src="https://img.shields.io/badge/%E5%AE%89%E5%8D%93%E5%AE%89%E8%A3%85%E5%8C%85-zxdesk--android--0.3.2--debug.apk%20%C2%B7%20%E7%BA%A610MB-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="下载安卓安装包"/></a>
+<a href="https://github.com/XWJ-z/ZXDesk/releases/download/v0.9.11/zxdesk-android-0.3.2-debug.apk"><img src="https://img.shields.io/badge/%E5%AE%89%E5%8D%93%E5%AE%89%E8%A3%85%E5%8C%85-zxdesk--android--0.3.2--debug.apk%20%C2%B7%20%E7%BA%A610MB-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="下载安卓安装包"/></a>
 
 <br>
 
-<a href="https://github.com/XWJ-z/ZXDesk/releases/download/v0.9.7/zxdesk-windows-0.2.6-x64-setup.exe"><img src="https://img.shields.io/badge/Windows%20%E5%AE%89%E8%A3%85%E5%8C%85-zxdesk--windows--0.2.6--x64--setup.exe%20%C2%B7%20%E7%BA%A6151MB-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 安装包"/></a>
+<a href="https://github.com/XWJ-z/ZXDesk/releases/download/v0.9.11/zxdesk-windows-0.2.7-x64-setup.exe"><img src="https://img.shields.io/badge/Windows%20%E5%AE%89%E8%A3%85%E5%8C%85-zxdesk--windows--0.2.7--x64--setup.exe%20%C2%B7%20%E7%BA%A6151MB-0078d4?style=for-the-badge&logo=windows&logoColor=white" alt="下载 Windows 安装包"/></a>
 
 <br>
 
-<a href="https://github.com/XWJ-z/ZXDesk/releases/download/v0.9.7/zxdesk-edge-0.2.1.zip"><img src="https://img.shields.io/badge/Edge%20%E6%89%A9%E5%B1%95-zxdesk--edge--0.2.1.zip%20%C2%B7%20%E7%BA%A60.1MB-4b5563?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="下载 Edge 扩展"/></a>
+<a href="https://github.com/XWJ-z/ZXDesk/releases/download/v0.9.11/zxdesk-edge-0.2.1.zip"><img src="https://img.shields.io/badge/Edge%20%E6%89%A9%E5%B1%95-zxdesk--edge--0.2.1.zip%20%C2%B7%20%E7%BA%A60.1MB-4b5563?style=for-the-badge&logo=microsoftedge&logoColor=white" alt="下载 Edge 扩展"/></a>
 
 </div>
 
