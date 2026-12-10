@@ -5,7 +5,7 @@
  * `ops`：**尚未搬进模块目录的那批存储原语**（项目 / 任务 / 课表 / 账号 / 设置的增删改查），
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 const fs = require('node:fs');
@@ -802,7 +802,14 @@ const ops = {
     // 实验室库同款闸门（少一份就不是「整体备份」了）
     this._assertLabWritable();
     const dumpOf = (conn, entry) => {
-      const tmp = path.join(this.dataDir, `${entry}.export-${compactStamp()}`);
+      // 临时文件放 `db-bak/`（与备份同处，读后即删）；建不出目录就退回数据目录根
+      let tmpDir = this.paths.autoBackupDir;
+      try {
+        fs.mkdirSync(tmpDir, { recursive: true });
+      } catch (_e) {
+        tmpDir = this.dataDir;
+      }
+      const tmp = path.join(tmpDir, `${entry}.export-${compactStamp()}`);
       try {
         conn.exec(`VACUUM INTO '${tmp.replace(/'/g, "''")}'`);
         return { entry, buf: fs.readFileSync(tmp) };
@@ -810,7 +817,7 @@ const ops = {
         try {
           fs.unlinkSync(tmp);
         } catch {
-          /* 临时文件删不掉不影响已经读到的字节 —— 顶多在数据目录里留一个 .export- 文件 */
+          /* 临时文件删不掉不影响已经读到的字节 —— 顶多在 db-bak/ 里留一个 .export- 文件 */
         }
       }
     };
@@ -978,7 +985,14 @@ const methods = {
     if (!needs) return;
 
     const prefix = onLedger ? 'zxdesk-ledger.db' : onLab ? 'zxdesk-lab.db' : 'zxdesk.db';
-    const dest = path.join(this.dataDir, `${prefix}.bak-v${this.appVersion}-${compactStamp()}`);
+    const dir = this.paths.autoBackupDir;
+    let dest = path.join(dir, `${prefix}.bak-v${this.appVersion}-${compactStamp()}`);
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+    } catch (_e) {
+      // 建不出 `db-bak/` 就退回数据目录根：备份本身比「目录整齐」重要
+      dest = path.join(this.dataDir, `${prefix}.bak-v${this.appVersion}-${compactStamp()}`);
+    }
     try {
       db.exec(`VACUUM INTO '${dest.replace(/'/g, "''")}'`);
       if (onLedger) this.ledgerBackupFile = dest;
@@ -996,21 +1010,20 @@ const methods = {
 
   /**
    * 功能：只保留最近 BACKUP_KEEP 份自动备份，多出来的按时间顺序由旧到新删除；删不掉不影响启动。
-   * 说明：备份文件名带时间戳，按名字排序即为时间顺序。
-   * **两个前缀各转各的**（主库 `zxdesk.db.bak-v` / 记账库 `zxdesk-ledger.db.bak-v`）——
-   * 而两个库的备份**不能互相替代**。⚠️ 主库那一条的过滤前缀与保留份数都没变。
+   * 说明：文件名带时间戳、按名字排序即时间顺序；三个库各转各的（后缀不同，不能互相替代）。
    * @returns {void}
    */
   _rotateBackups() {
+    const dir = this.paths.autoBackupDir;
     ['zxdesk.db.bak-v', 'zxdesk-ledger.db.bak-v', 'zxdesk-lab.db.bak-v'].forEach((prefix) => {
       try {
         const files = fs
-          .readdirSync(this.dataDir)
+          .readdirSync(dir)
           .filter((f) => f.startsWith(prefix))
           .sort();
         files.slice(0, Math.max(0, files.length - BACKUP_KEEP)).forEach((f) => {
           try {
-            fs.unlinkSync(path.join(this.dataDir, f));
+            fs.unlinkSync(path.join(dir, f));
           } catch (_e) {
             /* 删不掉就算了，不影响启动 */
           }

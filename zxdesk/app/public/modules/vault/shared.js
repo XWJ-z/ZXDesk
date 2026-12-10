@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-14
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/16-密码库.md、docs/公共/审核报告/007-2026-09-14-0.5.0-自审.md（§6 D2）
  */
 export const LOCK_CHOICES = [1, 5, 10, 30, 60];

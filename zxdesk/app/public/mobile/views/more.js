@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/04-多用户与账号.md、07-前端-电脑版与手机版.md、13-决策记录.md（决策 67 / 76）、
  */
 
@@ -353,7 +353,7 @@ export function dataSectionHtml() {
   const s = state.storage;
   const backend =
     h.backend === 'sqlite'
-      ? '数据库文件（正常）'
+      ? 'SQLite'
       : h.backend === 'json'
         ? 'JSON 文件（数据库不可用时的备用方式）'
         : '未知';
@@ -376,7 +376,7 @@ export function dataSectionHtml() {
             s
               ? `<dt>读写方式</dt><dd>${esc(
                    s.journalMode === 'wal'
-                     ? '正常（读写并行，互不阻塞）'
+                     ? '异步读写'
                      : s.journalMode
                        ? '未开启（常见于网络共享盘）'
                        : '—',
@@ -410,7 +410,6 @@ export function dataSectionHtml() {
                  </div>
                </div>
                <div class="loc-note">${esc(LOC_TEXT.MOVE_DISABLED)}</div>
-               <div class="loc-lead">${esc(LOC_TEXT.LEAD)}</div>
                ${dbRowsHtml(s.databases, { compact: true })}
                ${walNoteHtml()}`
             : ''
@@ -760,8 +759,8 @@ export function renderMore() {
            （手机端放这里，两张卡片）。内容两端共用 core/about.js，
            所以这里只管动作名，⛔ 不许在这一页把文案再写一遍。
            ⚠️⚠️ 这段注释住在模板串里面 ⇒ 里面⛔一个反引号都不能写（会截断整个串）。 -->
-      <button class="mrow" type="button" data-act="about" style="width:100%;font:inherit;text-align:left">
-        <span class="mtxt">关于我们<small>各平台介绍 · 官网与下载 · 打赏</small></span>
+      <button class="mrow" type="button" data-act="dash-goto" data-tab="about" style="width:100%;font:inherit;text-align:left">
+        <span class="mtxt">关于我们<small>各平台介绍 · 官网与下载 · 助力名单</small></span>
         <span class="mval">查看 ›</span>
       </button>
     </div>
@@ -1408,7 +1407,7 @@ export function renderSettings() {
       ${moduleSectionsHtml(me)}
     </section>
     <div class="set-empty" hidden>没有匹配的设置项 —— 换个词试试（如「备份」「密码」「AI」）</div>
-    <div class="set-screen-foot">ZXDesk工作台 · 手机版 · 与电脑版共用同一套数据</div>`;
+    <div class="set-screen-foot">zx一站式数据管家 · 手机版 · 与电脑版共用同一套数据</div>`;
   ensureAdminData();
   mountSlotSections();
   bindSetQuery();

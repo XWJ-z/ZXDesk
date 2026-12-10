@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-14
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/01-架构总览.md、07-前端-电脑版与手机版.md、13-决策记录.md（决策 76）
  */
 export const prefsKeyOf = (field) =>

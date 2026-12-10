@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no"
     />
     <meta name="theme-color" content="#eef1f6" />
-    <title>ZXDesk工作台</title>
+    <title>zx一站式数据管家</title>
     <script>
  /* 手机版入口守卫 —— 手机版就是手机版，与电脑版之间**没有切换按钮**。
          电脑用户不会走到 /mobile/ 来（电脑版页面自己会分流），手机用户也不需要去电脑版，
@@ -65,6 +65,8 @@
     <!-- ⭐ 0.9.1「关于我们 / 联系与反馈」两份底部抽屉的样式 —— 与电脑版**共用同一份**
          （`core/about.css`），本页深一层所以写 `../core/`。 -->
     <link rel="stylesheet" href="../core/about.css" />
+    <!-- ⭐ 0.9.11：赞赏支持那一屏的样式（与电脑版共用 `core/reward.css`） -->
+    <link rel="stylesheet" href="../core/reward.css" />
   </head>
   <body>
     <div class="phone" id="phone">
@@ -334,6 +336,11 @@
         <!-- ⭐ 「设置」自 0.4.1 起是独立的标签页（首屏顺序：今天 / 任务板 / 项目 / 课表 / 更多 / 设置）。
              内容由 `views/more.js` 的 `renderSettings()` 重画，五块的顺序与电脑版一致：
              数据来源 / 模块功能 / 账号设置 / 备份与恢复 / 整体备份（仅管理员）。 -->
+        <!-- ⭐ 「关于我们」与电脑版同构：从「更多」进去的**一整屏**（不是抽屉）—— 名单昵称长也不怕挤。
+             内容由 `mobile/app.js` 的 `renderAbout()` 重画，与电脑版同源（`core/about.js`）。
+             ⚠️ 屏名 `about` 必须同时登记在 `switchTab()` 的视图清单、`render()` 分支、`TITLES`
+             与 `NAV_PARENT` 里 —— 漏一个分别是「切不过去 / 不画 / 标题 undefined / 返回直接退出应用」。 -->
+        <section class="view hidden" id="view-about"></section>
         <section class="view hidden" id="view-settings"></section>
         <!-- ⭐ 0.3.5 对话（方案 06）：底部有「对话」标签（与课表 / 书签同类的主功能）。
              ⚠️ 这一屏的骨架**一半静态、一半动态**，判据是「重画它会不会打断输入」：
@@ -530,6 +537,11 @@
     <link rel="modulepreload" href="state.js" />
     <link rel="modulepreload" href="ui.js" />
     <link rel="modulepreload" href="views/more.js" />
+    <!-- ⭐ 赞赏（关于抽屉里的左卡 ＋ 名单）：`core/about.js` 静态 import 它，
+         漏这一行就退回逐层发现的串行往返（frontend-modules 钉着双向等式）。 -->
+    <link rel="modulepreload" href="../core/reward.js" />
+    <link rel="modulepreload" href="../core/qr.js" />
+    <link rel="modulepreload" href="../core/seen-version.js" />
     <link rel="modulepreload" href="views/today.js" />
     <!-- ⭐ 0.9.8 第 11 轮：设置卡里「个人授权目录」用的公用件（与电脑端同一份文件）。
          ⚠️ 被 `views/more.js` **静态** import ⇒ 必须在这里登记（双向等式那条门禁）。 -->

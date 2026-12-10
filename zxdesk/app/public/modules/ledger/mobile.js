@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-09-20
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/23-记账.md、docs/公共/开发方案/20-记账1期-资产管家.md、docs/公共/开发方案/21-记账2期-记账.md
  */
 
@@ -4110,8 +4110,11 @@ function tabOf() {
 }
 
 /**
- *
- * 屏幕位置」）：原来这里是一行占满宽的「资产｜图表」分段控件（`.lg-seg`）——
+ * 功能：把若干选项渲染成一排点状切换键（`.lg-dots`），用 `data-act` + `data-tab` 回报点击。
+ * @param {Array<{key: string, name: string}>} [items] - 选项，缺省为「资产 / 图表」
+ * @param {string} [cur] - 当前选中项，缺省按 `tabOf()` 取
+ * @param {string} [act] - 点击动作名，缺省 `lg-tab`；二级切换传自己的动作名
+ * @returns {string} HTML 串
  */
 function tabDotsHtml(items, cur, act) {
   const list =

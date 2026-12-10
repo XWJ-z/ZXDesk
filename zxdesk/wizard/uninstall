@@ -1,6 +1,6 @@
 [
   {
-    "stepTitle": "卸载 ZXDesk 工作台",
+    "stepTitle": "卸载 zx一站式数据管家",
     "items": [
       {
         "type": "tips",
@@ -47,7 +47,7 @@
         "label": "卸载确认",
         "options": [
           {
-            "label": "我已知晓上述说明，确认卸载 ZXDesk 工作台",
+            "label": "我已知晓上述说明，确认卸载 zx一站式数据管家",
             "value": "yes"
           }
         ],

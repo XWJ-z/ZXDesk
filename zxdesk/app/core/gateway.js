@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-13
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/开发方案/07-统一网关入口.md、docs/公共/架构文档/12-部署与安全清单.md
  */
 'use strict';

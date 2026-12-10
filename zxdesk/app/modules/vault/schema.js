@@ -5,7 +5,7 @@
  * 同时充当「这个账号有没有初始化过密码库」的判据）与 `vault_items`（密码条目，
  * @author zx
  * @date   2026-09-12
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/16-密码库.md、docs/公共/开发方案/05-密码库-1期.md
  */
 module.exports = {

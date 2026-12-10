@@ -5,7 +5,7 @@
  * `vaultStatus()`（是否已初始化 / 是否已解锁 / 自动锁定秒数）、
  * @author zx
  * @date   2026-09-12
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/16-密码库.md、docs/公共/开发方案/05-密码库-1期.md
  */
 const crypto = require('node:crypto');

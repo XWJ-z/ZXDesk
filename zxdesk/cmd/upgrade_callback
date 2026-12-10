@@ -1,5 +1,55 @@
 #!/bin/bash
 
 ### Called after upgrade.
-# Upgrade keeps data-share data; no migration needed for 0.0.1.
+# 升级只替换代码、数据不动。但**旧版本的进程可能还在跑**：
+#   - 升级前的 stop 失败过（pid 文件丢过 / 进程被系统重启过），旧进程仍监听 8990 与 app.sock；
+#   - 新版本一启用就抢不到端口，只能顺延，而飞牛入口仍连在旧进程上 ——
+#     表现就是「无法启用/端口被占用」「打开了还是旧界面」。
+# 所以这里按「本应用目录里的 server.js」回收一次。
+# ⛔ 只认 cwd ＋ 入口名 ＋ 属主三样：同机器还有别的 node 应用，按名字全杀是事故。
+
+[ -n "${TRIM_APPDEST:-}" ] || exit 0
+
+APPDIR="${TRIM_APPDEST}/core"
+
+log_msg() {
+  [ -n "${TRIM_PKGVAR:-}" ] || return 0
+  echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >>"${TRIM_PKGVAR}/app.log" 2>/dev/null
+}
+
+want_uid="$(id -u zxdesk 2>/dev/null || echo '')"
+stale=""
+
+for d in /proc/[0-9]*; do
+  pid="${d#/proc/}"
+  [ -r "$d/cmdline" ] || continue
+  cmd="$(tr '\0' ' ' <"$d/cmdline" 2>/dev/null)"
+  case "$cmd" in
+    *server.js*) : ;;
+    *) continue ;;
+  esac
+  cwd="$(readlink -f "$d/cwd" 2>/dev/null)"
+  [ "$cwd" = "$APPDIR" ] || continue
+  if [ -n "$want_uid" ]; then
+    uid="$(awk '/^Uid:/{print $2; exit}' "$d/status" 2>/dev/null)"
+    [ "$uid" = "$want_uid" ] || continue
+  fi
+  stale="$stale $pid"
+done
+
+if [ -n "$stale" ]; then
+  log_msg "升级：回收仍在运行的旧进程 ——$stale"
+  for pid in $stale; do kill "$pid" 2>/dev/null; done
+  sleep 1
+  for pid in $stale; do
+    if kill -0 "$pid" 2>/dev/null; then
+      log_msg "升级：旧进程 $pid 未退出，强制结束（-9）"
+      kill -9 "$pid" 2>/dev/null
+    fi
+  done
+fi
+
+# 旧进程持有的 Socket 文件：它已经不监听了，文件留着会让新进程 listen 报 EADDRINUSE
+rm -f "${TRIM_APPDEST}/app.sock" 2>/dev/null
+
 exit 0

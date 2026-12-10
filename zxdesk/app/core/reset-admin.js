@@ -5,7 +5,7 @@
  * `--list` 列出全部账号及各自的数据条数与口令可用性；`<用户名>` 重置指定账号的密码；
  * @author zx
  * @date   2026-09-10
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/04-多用户与账号.md
  */
 const fs = require('node:fs');

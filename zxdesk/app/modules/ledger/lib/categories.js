@@ -5,7 +5,7 @@
  * 分类名长度上限（`MAX_CATEGORY_NAME`）、「这一行是不是兜底分类」的唯一判据（`isOther`）与
  * @author zx
  * @date   2026-09-22
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/23-记账.md、docs/公共/开发方案/21-记账2期-记账.md §4.4
  */
 

@@ -24,7 +24,11 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 import { applyCookies, applyGatewayCookies, clearCookies } from './browser/cookies.js';
+import { SessionProxy } from './browser/proxy.js';
 import { RemoteView } from './browser/view.js';
+import { createResilientFetch } from './connection/node-fetch.js';
+import { DnsResolver } from './connection/resolver.js';
+import { LocalProxy } from './connection/proxy.js';
 import { Controller } from './controller.js';
 import { runDiagnose } from './diagnose.js';
 import { registerIpc } from './ipc.js';
@@ -155,6 +159,9 @@ let controller = null;
 let remoteView = null;
 let prefs = null;
 let tray = null;
+/** 解析器与「页面走本机代理」的桥（系统 DNS 解析不了域名时的兜底）。 */
+let dns = null;
+let sessionProxy = null;
 /** 「关闭到托盘」时点 X 只隐藏；真退出前必须把它置 true，否则 app.quit() 会被 close 拦住。 */
 let isQuitting = false;
 
@@ -444,9 +451,9 @@ function buildController() {
      * ZXDesk 账号的登录是页面里的 XHR，成功后不整页导航 ⇒ 没有 `did-finish-load` ⇒
      */
     onWebSession: () => fire(() => controller?.captureWebSession(), '保存网页会话失败'),
-    onLoadFail: ({ code, description, url }) => {
-      // 界面只给一句人话；错误码与地址进 detail（只出现在「复制诊断」里）
-      controller?.notifyError('打不开页面', '页面没有加载出来，检查网络后点「重试」。', { code, description, url });
+    onLoadFail: (info) => {
+      // 解析不了域名时先把页面改走本机代理；处理与文案都在 controller（那边才知道当前屏幕）
+      fire(() => controller?.onPageLoadFail(info), '页面加载失败处理失败');
     },
     onTitleChange: () => {
       // 页面标题不带连接信息（那是网页自己的 title）；窗口标题统一由 updateWindowTitle 维护
@@ -459,6 +466,36 @@ function buildController() {
     },
   });
 
+  /**
+   * 解析层：WS 握手、FNID 之外的连接都用这一份。
+   * ⚠️ 系统解析不通时改问公共 DoH —— 中继域名（`*.fnos.net`）解析不了，整条登录链都进不去。
+   */
+  dns = new DnsResolver({
+    fetchImpl: (input, init) => net.fetch(input, init),
+    /**
+     * ⭐ 一发现系统解析不通就**立刻**把页面改走本机代理：
+     * 登录里换会话票据（`POST /app/ticket`）用的是分区 `session.fetch`，
+     * 它跟页面一样走 Chromium 的解析 —— 等到进浏览才挂代理，认领那一步已经失败了。
+     */
+    onFallback: () => {
+      logger.info('解析：系统解析不通，改用公共解析');
+      fire(async () => {
+        const ok = await sessionProxy?.enable();
+        if (ok) logger.info('页面已改走本机代理（同一份公共解析）');
+      }, '挂本机代理失败');
+    },
+  });
+  /**
+   * 页面走的是 Chromium 自己的解析，客户端改不了 —— 只能整个改走本机代理，
+   * 由代理用上面那份解析器连目标。
+   */
+  sessionProxy = new SessionProxy({
+    proxy: new LocalProxy({ resolveList: (host) => dns.resolveList(host), log: (m) => logger.info(m) }),
+    // 默认会话（FNID / 公告 / 更新）与远程视图分区都要挂，否则页面仍走系统解析
+    sessions: () => [session.defaultSession, remoteView.session],
+    log: (m) => logger.info(m),
+  });
+
   controller = new Controller({
     prefs,
     sessions,
@@ -467,6 +504,8 @@ function buildController() {
     gatewayCookies,
     tofu,
     view: remoteView,
+    dns,
+    sessionProxy,
     logger,
     updater,
     notices,
@@ -493,7 +532,8 @@ function buildController() {
     // `/app/ticket` 与 FNID 解析走 `net.fetch`（Chromium 网络栈，系统 CA 与代理生效）。
     // 它用的是**默认 session**：分区的访问码 Cookie 与 TOFU 判定都不在它身上 ——
     // 所以探网关必须用下面的 `probeFetcher`，不能图省事共用这一个。
-    fetcher: (input, init) => net.fetch(input, init),
+    // 解析不了时（Chromium 那边我们改不了）用本机解析重发一次，别把「解析失败」说成「FNID 不存在」。
+    fetcher: createResilientFetch({ netFetch: (input, init) => net.fetch(input, init), dns, log: (m) => logger.warn(m) }),
     /**
      * 探网关专用的 fetch：**绑远程视图那个分区**（`persist:zxdesk`）。
      *
@@ -1268,6 +1308,12 @@ app.on('before-quit', () => {
   isQuitting = true;
   try {
     controller?.flow?.close?.();
+  } catch {
+    /* 退出时失败无需处理 */
+  }
+  // 本机代理只监听回环，进程退出即失效；这里显式停一次，免得端口留在半开状态
+  try {
+    sessionProxy?.proxy?.stop?.();
   } catch {
     /* 退出时失败无需处理 */
   }

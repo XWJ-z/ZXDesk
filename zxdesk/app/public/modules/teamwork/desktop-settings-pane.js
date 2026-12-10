@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-10-19
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/17-对话.md、docs/公共/架构文档/13-决策记录.md（决策 77）、core/slots.js
  */
 
@@ -21,10 +21,10 @@ import { toast } from '../../desktop/ui.js';
 export function render() {
   const box = document.createElement('div');
   box.innerHTML = `
-    <button id="set-tw-settings" class="set-row" type="button">
+    <div class="set-row">
       <span class="set-main"><b>提醒与好友设置</b><small>提醒时刻、称呼、自动通过好友申请、聊天记录与回收站</small></span>
-      <span class="set-val">打开 ›</span>
-    </button>`;
+      <button id="set-tw-settings" class="zx-gloss zx-gloss--sm" type="button">打开</button>
+    </div>`;
   box.querySelector('#set-tw-settings').addEventListener('click', async () => {
     try {
       const m = await import('./desktop-settings.js');

@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/04-多用户与账号.md、docs/公共/开发方案/08-设置页交互改版.md
  */
 
@@ -68,9 +68,9 @@ export function accountPaneHtml() {
           : ''
       }
       <div class="acct-actions">
-        <button id="btn-change-name" class="btn btn-subtle" type="button">修改用户名</button>
-        <button id="btn-change-pw" class="btn btn-subtle" type="button">修改密码</button>
-        <button id="btn-logout" class="btn btn-danger" type="button">退出登录</button>
+        <button id="btn-change-name" class="zx-gloss" type="button">修改用户名</button>
+        <button id="btn-change-pw" class="zx-gloss" type="button">修改密码</button>
+        <button id="btn-logout" class="zx-gloss zx-gloss--danger" type="button">退出登录</button>
       </div>
       <div class="sec-note" style="margin-top: 12px; line-height: 1.7; color: var(--text-2); font-size: 12px">
         ${me.is_admin ? '别人看不到你的内容，你也看不到别人的内容。' : '只有你自己看得到这一账号里的内容。'}

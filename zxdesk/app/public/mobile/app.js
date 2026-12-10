@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-10
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/07-前端-电脑版与手机版.md
  */
 
@@ -296,6 +296,10 @@ import {
   setNavChangedHandler,
   toggleSec,
 } from './views/more.js';
+// 关于页里名单胶囊的动效（内容与电脑版同源，`core/reward.js`）
+import { bindRewardTilt } from '../core/reward.js';
+// 更新后的第一次打开要不要自动进「关于我们」（同一版本只进一次）
+import { shouldShowAbout } from '../core/seen-version.js';
 // 项目屏删掉后，本文件只收着项目的**两个写入口**（新建 / 编辑 / 删除）——
 // 它们的家在任务板顶部（`renderBoard()` 的下拉与 ✎ / 🗑 按钮），渲染函数已不存在。
 import { delProject, projectForm } from '../modules/tasks/mobile-projects.js';
@@ -862,6 +866,38 @@ function gotoGrantPane() {
 
 // 加密信息面板里的「没有对应的目录」也走这里
 setGotoAuthHandler(gotoGrantPane);
+
+/**
+ * 功能：更新后的**第一次**打开自动进「关于我们」（同一版本只进一次）。
+ *
+ * 说明：⚠️ 三种情况让位：正在恢复表单、`?goto=` 改过落点、这一趟本来就在关于屏 ——
+ *      那都是有更明确目的地的场景，插一脚只会把用户带走。
+ * @param {string} start - 这一趟本来要落的屏
+ * @returns {void}
+ */
+function maybeOpenAboutOnUpgrade(start) {
+  if (resumeInfo()) return;
+  if (state.tab !== start) return;
+  if (state.tab === 'about') return;
+  const version = state.health && state.health.version;
+  if (!shouldShowAbout(version)) return;
+  switchTab('about');
+}
+
+/**
+ * 功能：重画「关于我们」这一屏 —— 正文与电脑版同一份（`core/about.js`）。
+ *
+ * 说明：⚠️ `bindRewardTilt()` 排在 `innerHTML` 之后：正文进文档才找得到 `.rw-stage`。
+ * @returns {void}
+ */
+function renderAbout() {
+  const el = $('#view-about');
+  if (!el) return;
+  // ⚠️ 屏内不再写「关于我们」四个字：顶栏已经有这个标题，屏内再来一遍就是两行重复；
+  //    正文自己的信息头（应用名 ＋ 一句说明 ＋ 三枚徽章）已经说清了「这是什么」。
+  el.innerHTML = aboutBodyHtml();
+  bindRewardTilt(el);
+}
 
 const ACTIONS = {
   // 键名与 `openNewSheet()` 里那三颗按钮的 `data-act` **逐字一致**（见那个函数的说明）。
@@ -1886,9 +1922,6 @@ const ACTIONS = {
   // 「关于我们 / 联系与反馈」—— 电脑版是侧栏底部两颗按钮，手机版是「更多」里两张卡。
   // 两边打开的是**同一份内容**（`core/about.js`），这里只管「怎么弹」。
   // 这两个抽屉**必须用自适应高度**（不传 `fixed`）：
-  about: () => {
-    openSheet('关于我们', aboutBodyHtml(), '');
-  },
   contact: () => {
     openSheet('联系与反馈', contactBodyHtml(), '');
   },
@@ -2151,6 +2184,8 @@ export function switchTab(tab, opts) {
     'teamwork',
     // `ai` **从这份名单里撤了** —— AI 不再有自己的屏
     // （配置并入设置页的「AI 设置」一栏，与电脑版同一步）。⛔ 留着它 ⇒ `$('#view-ai')` 回 null
+    // ⭐ 关于我们（更多 → 一屏）；⛔ 漏了它 ⇒ 切过去整块内容不动、也不报错
+    'about',
     'more',
     'settings',
   ].forEach((k) => {
@@ -2234,6 +2269,8 @@ const NAV_PARENT = {
   ai: 'more',
   // zx 实验室同样从「更多」进去 ⇒ 上一级是「更多」。
   lab: 'more',
+  // 关于我们同样从「更多」进去 ⇒ 上一级是「更多」（返回不会直接退到「今天」）
+  about: 'more',
 };
 
 /**
@@ -2379,6 +2416,8 @@ export function hashTab() {
     // 视图数组与本函数）**仍然必须同一批名字**。
     'assets',
     'teamwork',
+    // 与 `switchTab()` 那份同一批名字：少一个 ⇒ 刷新 / 深链掉回「今天」
+    'about',
     'more',
     'settings',
   ].includes(h)
@@ -2452,6 +2491,8 @@ export function init() {
   applyGotoParam();
   // 重载恢复：上一趟被系统回收 / 网络重试 / 跨天重载打断时，把原表单连同草稿再打开一次
   restoreSheetAfterReload(start);
+  // 更新后的第一次打开：落到「关于我们」，让助力名单被看见
+  maybeOpenAboutOnUpgrade(start);
   // 跨天后自动重载，避免停在昨天
   setInterval(() => {
     if (todayStr() !== state.day) {
@@ -2675,6 +2716,7 @@ export function render(opts) {
   // 行程（取数在起的 `openTrip()` 里，这里只负责重画）
   else if (state.tab === 'teamwork') renderTeamwork();
   // `state.tab === 'ai'` 那一支**已撤**（AI 不再有自己的屏）。
+  else if (state.tab === 'about') renderAbout();
   else if (state.tab === 'settings') renderSettings();
   else renderMore();
   updateChrome();
@@ -2807,7 +2849,9 @@ export function updateChrome() {
   $('#fab').classList.toggle(
     'off',
     state.tab === 'more' ||
-      state.tab === 'settings' ||
+    state.tab === 'settings' ||
+    // 关于我们：一整屏信息页，没有「新建任务」这件事 —— 悬浮 ＋ 会正好压住助力名单
+    state.tab === 'about' ||
       // 三块并成一个模块 ⇒ **整屏**一条判据（与 `assets` 同一条口径）：
       // 三个子屏屏内都自带动作（课表的「＋ 新建」/ 番茄钟的开始暂停 / 行程的新建加票），
       // 悬浮按钮「＋ 新建任务」压上去没意义。⛔ 不必按格补登记 —— 那是「按下标找行」那类旧账。
@@ -2970,6 +3014,8 @@ const TITLES = {
   ai: 'AI 辅助任务',
   more: '更多',
   settings: '设置',
+  // 关于我们：从「更多」进去的一整屏 —— ⛔ 漏这一行顶栏就是字面量 `undefined`
+  about: '关于我们',
 };
 
 setNotifier(toast); // ⭐ 把本端的 toast 注册给 core/api.js（两端的提示是两套 DOM，不能合并）

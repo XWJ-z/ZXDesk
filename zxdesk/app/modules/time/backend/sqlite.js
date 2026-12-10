@@ -5,7 +5,7 @@
  * （`registry.js` 的 `backendFor()`），所以一个模块只能有一套 `ops`。
  * @author zx
  * @date   2026-10-05
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/27-番茄钟与日程表.md、02-存储层与数据模型.md
  */
 

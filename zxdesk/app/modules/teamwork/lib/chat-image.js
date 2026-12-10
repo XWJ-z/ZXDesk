@@ -7,13 +7,14 @@
  * `IMAGE_EXT_WHITELIST` / `IMAGE_MIME`：只收位图，MIME 由**服务端**按扩展名派生；
  * @author zx
  * @date   2026-10-25
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/17-对话.md（§12.14）、13-决策记录.md（决策 139）
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { layoutOf } = require('../../../core/paths.js');
 
 /** 图片消息的 `kind` —— 与服务端 `validate.js` / 前端 `shared.js` 是同一份契约的两端。 @type {string} */
 const IMAGE_KIND = 'image';
@@ -39,17 +40,14 @@ const IMAGE_MIME = {
 /** 单张图片的字节上限（8 MB）—— 手机直出的照片通常在 2~5 MB，够用且不至于把库撑爆。 */
 const IMAGE_MAX_BYTES = 8 * 1024 * 1024;
 
-/** 落盘根目录名（在 `<数据目录>/` 之下，与协作附件的 `teamwork/` 平级、互不干扰）。 */
-const IMAGE_ROOT_DIR = 'teamwork-chat';
-
 /**
- * 功能：一个会话的图片目录（`<数据目录>/teamwork-chat/<会话 id>/`）。
+ * 功能：一个会话的图片目录（`<数据目录>/files/teamwork-chat/<会话 id>/`，与协作附件同住 `files/`）。
  * @param {string} dataDir - 数据目录
  * @param {number|string} cid - 会话 id
  * @returns {string} 绝对路径
  */
 function imageDirOf(dataDir, cid) {
-  return path.join(dataDir, IMAGE_ROOT_DIR, String(Number(cid)));
+  return path.join(layoutOf(dataDir).chatDir, String(Number(cid)));
 }
 
 /**
@@ -101,7 +99,6 @@ module.exports = {
   IMAGE_EXT_WHITELIST,
   IMAGE_MIME,
   IMAGE_MAX_BYTES,
-  IMAGE_ROOT_DIR,
   imageDirOf,
   imageFileName,
   parseImageFileName,

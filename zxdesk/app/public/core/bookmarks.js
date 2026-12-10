@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-09-14
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/05-任务板.md、docs/公共/架构文档/14-网址收藏夹.md、docs/公共/架构文档/17-对话.md
  */
 import { api } from './api.js';

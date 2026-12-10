@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-09-14
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/15-数码管理.md、docs/公共/审核报告/007-2026-09-14-0.5.0-自审.md（§6 D3）
  */
 const HW_COPY_CLEAR = ['serial', 'purchase_date', 'warranty_until'];

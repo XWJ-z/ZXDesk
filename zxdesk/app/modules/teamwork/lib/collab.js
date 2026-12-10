@@ -5,11 +5,12 @@
  * ① `taskShareGuard(uid, projectId)`：**全项目唯一的判权判据**，回答
  * @author zx
  * @date   2026-10-03
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/05-任务板.md、docs/公共/开发方案/31-协作与共享任务.md
  */
 
 const { nowStamp, notFoundErr, badRequest, today, clampRange } = require('../../../core/store/helpers.js');
+const { layoutOf } = require('../../../core/paths.js');
 const { GROUP_KEYS, DEFAULT_STATES, groupOf, countsOf } = require('./state-groups.js');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -47,8 +48,7 @@ const REPORT_SOURCES = ['project_tasks', 'daily_tasks'];
 const COMMENT_BODY_MAX = 2000;
 
 
-/** 附件落盘根目录名（在数据目录下，⛔ 绝不放 `app/`、⛔ 绝不放 `public/`）。 @type {string} */
-const FILE_TEAMWORK_DIR = 'teamwork';
+/** 附件落盘根（`files/teamwork/`，由 `core/paths.js` 给出；⛔ 绝不放 `app/`、⛔ 绝不放 `public/`） */
 
 /** 磁盘文件名里 id 的补零位数（落盘布局）。 @type {number} */
 const FILE_ID_WIDTH = 5;
@@ -119,7 +119,7 @@ function fileExtOf(row) {
  * @param {string} ext - 小写扩展名（含点）
  */
 function fileDiskPath(dataDir, projectId, id, ext) {
-  return path.join(dataDir, FILE_TEAMWORK_DIR, String(Number(projectId)), fileShardOf(id), fileDiskName(id, ext));
+  return path.join(layoutOf(dataDir).teamworkDir, String(Number(projectId)), fileShardOf(id), fileDiskName(id, ext));
 }
 
 /**
@@ -144,7 +144,7 @@ function removeFileDisk(dataDir, row) {
  */
 function removeProjectDir(dataDir, projectId) {
   try {
-    fs.rmSync(path.join(dataDir, FILE_TEAMWORK_DIR, String(Number(projectId))), { recursive: true, force: true });
+    fs.rmSync(path.join(layoutOf(dataDir).teamworkDir, String(Number(projectId))), { recursive: true, force: true });
   } catch (_e) {
     /* 目录不在 / 被占用：忽略 */
   }
@@ -731,7 +731,7 @@ module.exports = {
       taskId,
       reportId,
       commentId,
-      dir: path.join(this.dataDir, FILE_TEAMWORK_DIR, String(Number(project.id))),
+      dir: path.join(this.paths.teamworkDir, String(Number(project.id))),
     };
   },
 
@@ -871,7 +871,7 @@ module.exports = {
     const list = Array.isArray(files) ? files : [];
     const ok = list.filter((f) => f && /^\d+\/\d{2,}\/\d+\.[a-z0-9]+$/.test(String(f.rel || '')));
     if (!ok.length) return { restored: 0 };
-    const root = path.join(this.dataDir, FILE_TEAMWORK_DIR);
+    const root = this.paths.teamworkDir;
     fs.rmSync(root, { recursive: true, force: true });
     let restored = 0;
     for (const f of ok) {
@@ -899,7 +899,7 @@ module.exports = {
       known.add(p);
       if (!fs.existsSync(p)) rowsOnly += 1;
     }
-    const disk = walkFiles(path.join(this.dataDir, FILE_TEAMWORK_DIR));
+    const disk = walkFiles(this.paths.teamworkDir);
     let diskOnly = 0;
     for (const p of disk) {
       if (!known.has(path.normalize(p))) diskOnly += 1;

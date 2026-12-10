@@ -4,7 +4,7 @@
  * 功能：V1 **唯一**的写工具 `tasks.propose_create` 的目录项、入参归一与执行体。
  * @author zx
  * @date   2026-09-18
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/18-ai辅助任务.md、docs/公共/开发方案/16-AI辅助任务-3期-AI工具调用与授权.md
  */
 

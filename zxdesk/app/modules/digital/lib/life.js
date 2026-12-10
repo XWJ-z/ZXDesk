@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-09-12
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/15-NAS硬件管理.md、docs/公共/开发方案/04-NAS硬件管理-1期.md
  */
 'use strict';

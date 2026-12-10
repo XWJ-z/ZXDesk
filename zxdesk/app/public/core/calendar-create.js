@@ -5,7 +5,7 @@
  * 不再各自拼一份 `api('POST', '/api/calendar', …)`。
  * @author zx
  * @date   2026-10-25
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/22-日历.md、docs/公共/架构文档/18-ai辅助任务.md、modules/ai/lib/tools-write.js
  */
 

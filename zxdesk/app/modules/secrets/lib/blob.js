@@ -6,7 +6,7 @@
  * `writeFrame()` / `writeFrames()`（写）、`readRange()`（**只解相交的块**地读）。
  * @author zx
  * @date   2026-11-07
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/29-加密信息.md、docs/公共/开发方案/42-加密信息.md §2.7、13-决策记录.md（决策 144）
  */
 

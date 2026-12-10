@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/04-多用户与账号.md
  */
 
@@ -107,12 +107,12 @@ export function renderAdmin() {
         )}</div>
       </div>
       <div class="member-actions">
-        <button class="btn btn-subtle btn-sm" type="button" data-rename="${u.id}">改名</button>
+        <button class="zx-gloss zx-gloss--sm" type="button" data-rename="${u.id}">改名</button>
         ${
           u.is_admin
             ? ''
-            : `<button class="btn btn-subtle btn-sm" type="button" data-reset="${u.id}">重置密码</button>
-               <button class="btn btn-danger btn-sm" type="button" data-del="${u.id}">删除</button>`
+            : `<button class="zx-gloss zx-gloss--sm" type="button" data-reset="${u.id}">重置密码</button>
+               <button class="zx-gloss zx-gloss--sm zx-gloss--danger" type="button" data-del="${u.id}">删除</button>`
         }
       </div>
     </div>`,
@@ -120,29 +120,25 @@ export function renderAdmin() {
     .join('');
 
   box.innerHTML = `
-    <button id="btn-add-member" class="set-row" type="button">
-      <span class="set-main"><b>添加成员</b><small>设置用户名与初始密码，交给对方登录</small></span>
-      <span class="set-val">添加</span>
-    </button>
-    <div class="panel-card" style="margin-top: 12px">
-      <div class="switch-row">
-        <div class="sr-main">
-          <div class="sr-title">自主注册</div>
-          <div class="sr-sub">打开后，知道本应用地址的人都能自己注册账号（各自只能看到自己的数据）；
-            关闭后只能由你在这里添加成员。</div>
+    <div class="set-sec">
+      <div class="panel-card">
+        <div class="set-row">
+          <span class="set-main"><b>添加成员</b><small>设置用户名与初始密码，交给对方登录</small></span>
+          <button id="btn-add-member" class="zx-gloss zx-gloss--sm" type="button">添加</button>
         </div>
-        <span class="${on ? 'state-on' : 'state-off'}">${on ? '已开启' : '已关闭'}</span>
-        <button id="btn-toggle-reg" class="btn ${on ? 'btn-subtle' : 'btn-primary'}" type="button">${
-          on ? '关闭' : '打开'
-        }</button>
+        <div class="set-row">
+          <span class="set-main"><b>自主注册</b><small>打开后，知道本应用地址的人都能自己注册账号（各自只能看到自己的数据）；关闭后只能由你在这里添加成员。</small></span>
+          <span class="${on ? 'state-on' : 'state-off'}">${on ? '已开启' : '已关闭'}</span>
+          <button id="btn-toggle-reg" class="set-switch${on ? ' on' : ''}" type="button" role="switch" aria-checked="${on}" aria-label="自主注册"><i></i></button>
+        </div>
       </div>
     </div>
-    <div class="panel-card">
-      <div class="sec-head">成员账号<span class="sec-note">共 ${users.length} 个</span></div>
-      ${rows || '<div class="es-text">还没有成员账号</div>'}
-    </div>
-    <div class="sec-note" style="font-size: 12px; color: var(--text-2); line-height: 1.7">
-      删成员会连带他的全部项目和任务，不可恢复。⚠️ 你自己的密码请到「账号设置」里改。
+    <div class="set-sec">
+      <div class="panel-card">
+        <div class="card-head"><b>成员账号</b><span class="card-head-note">共 ${users.length} 个</span></div>
+        ${rows || '<div class="es-text">还没有成员账号</div>'}
+        <div class="set-note">删成员会连带他的全部项目和任务，不可恢复。⚠️ 你自己的密码请到「账号设置」里改。</div>
+      </div>
     </div>`;
 
   $('#btn-add-member').addEventListener('click', openAddMemberModal);

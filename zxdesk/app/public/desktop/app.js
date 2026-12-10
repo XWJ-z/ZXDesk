@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-10
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/07-前端-电脑版与手机版.md
  */
 
@@ -18,6 +18,10 @@ import { mountOfflineBanner } from '../core/cache.js';
 import { runResume, setDraftNotice } from '../core/draft.js';
 // 「关于我们 / 联系与反馈」两份弹窗内容 —— 与手机端共用同一份（`core/about.js`）
 import { aboutBodyHtml, contactBodyHtml } from '../core/about.js';
+// 关于页里名单胶囊的动效（鼠标移动时轻微倾斜）
+import { bindRewardTilt } from '../core/reward.js';
+// 更新后的第一次打开要不要自动进「关于我们」（同一版本只进一次）
+import { shouldShowAbout } from '../core/seen-version.js';
 import { addDays, mondayOf, todayStr } from '../core/date.js';
 import { $, skeletonHtml } from '../core/dom.js';
 import {
@@ -232,19 +236,36 @@ async function newIdeaEntry() {
 }
 
 /**
- * 功能：打开「关于我们」弹窗（侧栏底部、刷新与设置上面那颗）。
+ * 功能：打开「关于我们」这一屏（侧栏底部、刷新与设置上面那颗）。
  *
- * 说明：⭐ 只读弹层 —— `setModalSave('关闭')` 把「取消」那颗收掉，主按钮接到 `closeModal`
- *      。
+ * 说明：⭐ 是**切屏**不是弹窗 —— 各端介绍、下载入口与助力名单摊开看，长昵称也不会被窄卡片挤成两行。
  *      ⚠️ 内容来自 `core/about.js`，与手机版「更多 → 关于我们」是**同一份** ——
  *      ⛔ 别在本函数里再拼一段 HTML，那等于让两端从今天开始各说各话。
+ *      ⚠️ `bindRewardTilt()` 必须排在 `innerHTML` 之后：正文进文档才找得到 `.rw-stage`。
  *
  * @returns {void}
  */
 function openAbout() {
-  openModal('关于我们', aboutBodyHtml());
-  setModalSave('关闭');
-  $('#modal-save').onclick = closeModal;
+  state.view = 'about';
+  renderSidebar();
+  showView('about');
+  const box = $('#about-body');
+  box.innerHTML = aboutBodyHtml();
+  bindRewardTilt(box);
+}
+
+/**
+ * 功能：更新后的**第一次**打开自动进「关于我们」（同一版本只进一次）。
+ *
+ * 说明：⚠️ 只有在还停在首页时才跳 —— `?goto=` 已经把用户送到别的屏时，那才是他要去的落点。
+ *      版本号带打包轮次 ⇒ 每出一个包都算一次「更新」，这正是要的效果。
+ * @returns {void}
+ */
+function maybeOpenAboutOnUpgrade() {
+  if (state.view !== 'home') return;
+  const version = state.health && state.health.version;
+  if (!shouldShowAbout(version)) return;
+  openAbout();
 }
 
 /**
@@ -868,6 +889,8 @@ export async function init() {
   renderHome({ fresh: true });
   // ⭐ 从阅读器 / 外部链接回来时带的那一跳（见 `applyGotoParam()`）
   applyGotoParam();
+  // 更新后的第一次打开：落到「关于我们」，让助力名单被看见
+  maybeOpenAboutOnUpgrade();
 }
 
 /**

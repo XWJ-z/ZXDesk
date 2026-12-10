@@ -6,7 +6,7 @@
  * 对外只有**一个**方法 `migrateLedgerDb()`，返回一份人看得懂的报告：
  * @author zx
  * @date   2026-09-22
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/开发方案/21-记账2期-记账.md（决策 3 / 决策 4）、docs/公共/架构文档/02-存储层与数据模型.md
  */
 
@@ -15,12 +15,7 @@ const path = require('node:path');
 const { SCHEMA } = require('../constants.js');
 const { compactStamp, nowStamp, badRequest } = require('../helpers.js');
 
-/** 迁移快照的落点：数据目录下的 `backup/` 子目录（**只放迁移快照**，⛔ 不碰既有自动备份那套） */
-const BACKUP_SUBDIR = 'backup';
-
-/** 两个库在快照文件名里的「库名」（`zxdesk-<库名>-<YYYYMMDD-HHMMSS>.db`） */
-const MAIN_DB_NAME = 'zxdesk';
-const LEDGER_DB_NAME = 'zxdesk-ledger';
+/** 迁移快照的落点由 `core/paths.js` 给出（`backup/`，**只放迁移快照**，⛔ 不碰自动备份那套） */
 
 /** 「这批数据是从主库搬来的」这个事实的键名（住记账库的 `ledger_meta`） */
 const MARK_KEY = 'migrated_from_main';
@@ -150,8 +145,8 @@ function snapshotBoth(store, side, dir) {
   fs.mkdirSync(dir, { recursive: true });
   const stamp = compactStamp();
   const ext = side.mode === 'sqlite' ? '.db' : '.json';
-  const mainName = freeName(dir, `zxdesk-${MAIN_DB_NAME}-${stamp}`, ext);
-  const ledgerName = freeName(dir, `zxdesk-${LEDGER_DB_NAME}-${stamp}`, ext);
+  const mainName = freeName(dir, `zxdesk-${stamp}`, ext);
+  const ledgerName = freeName(dir, `zxdesk-ledger-${stamp}`, ext);
   if (side.mode === 'sqlite') {
     store.db.exec(`VACUUM INTO ${sqlStr(path.join(dir, mainName))}`);
     side.db.exec(`VACUUM INTO ${sqlStr(path.join(dir, ledgerName))}`);
@@ -364,7 +359,7 @@ module.exports = {
     });
 
     const mark = readMark(side);
-    const dir = path.join(this.dataDir, BACKUP_SUBDIR);
+    const dir = this.paths.manualBackupDir;
 
     // ---- ② 有标记：只清残留（⛔ 不重复复制） ----
     if (mark) {

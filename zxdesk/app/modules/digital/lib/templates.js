@@ -5,7 +5,7 @@
  * `hardware_templates` 表第一次被读时由 `store.js` 的 `_ensureHardwareTemplates()`
  * @author zx
  * @date   2026-10-12
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/15-数码管理.md、modules/digital/schema.js 的 `hardware_templates`
  */
 

@@ -6,7 +6,7 @@
  *
  * @author zx
  * @date   2026-11-08
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/开发方案/2026-11-08-0.9.8-第6轮修改.md §六~§十一、docs/公共/架构文档/29-加密信息.md
  */
 import { BASE } from '../core/api.js';
@@ -234,9 +234,9 @@ function renderLock() {
     showFoot(false);
     showNote(
       '本机没有能开这个文件的钥匙。<br />' +
-        '如果你是<b>这个文件所属的账号</b>，可以先去 ZXDesk 工作台解锁；或者用钥匙文件解锁。',
+        '如果你是<b>这个文件所属的账号</b>，可以先去 zx一站式数据管家解锁；或者用钥匙文件解锁。',
       [
-        { label: '前往 ZXDesk 工作台', onclick: () => goWorkbench() },
+        { label: '前往 zx一站式数据管家', onclick: () => goWorkbench() },
         { label: '使用密钥解锁', onclick: () => renderKeyFlow() },
         { label: '重试', onclick: () => load() },
       ],
@@ -250,7 +250,7 @@ function renderLock() {
         ? '这个文件可以用下面的钥匙打开 —— 选一把，再输入它的 <b>主密码</b>。'
         : '输入<b>主密码</b>即可解密这个文件（密码只在本次请求里用，不会被保存）。') +
       // ⭐ 方案 §14.6.1.1：本账号的文件其实还有一条更省事的路，说一句就够，别喧宾夺主
-      '<br /><span class="op-sub">如果是你本账号的文件，也可以先去 <b>ZXDesk 工作台</b>解锁，回来会自动刷新。</span>';
+      '<br /><span class="op-sub">如果是你本账号的文件，也可以先去 <b>zx一站式数据管家</b>解锁，回来会自动刷新。</span>';
   }
   if (pick) {
     pick.innerHTML = cands
@@ -466,7 +466,7 @@ async function pickFolder() {
   if (!sdk || typeof sdk.pickUserFile !== 'function') {
     showNote(
       '这个环境里弹不出飞牛的文件选择器。<br />' +
-        '请到<b>飞牛 App 或网页端的 ZXDesk 工作台</b>里打开这个文件，并在「加密信息 → ⚙ 附件位置」里给它所在的文件夹授权一次。',
+        '请到<b>飞牛 App 或网页端的 zx一站式数据管家</b>里打开这个文件，并在「加密信息 → ⚙ 附件位置」里给它所在的文件夹授权一次。',
       [{ label: '重试', onclick: () => load() }],
     );
     return;

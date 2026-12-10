@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-10-19
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/17-对话.md、docs/公共/架构文档/13-决策记录.md（决策 77）、core/slots.js
  */
 

@@ -6,7 +6,7 @@
  * `store/backend/index.js` 的 `assertOpsContract()` 在**加载时**比对，
  * @author zx
  * @date   2026-11-07
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/29-加密信息.md、02-存储层与数据模型.md、docs/公共/开发方案/42-加密信息.md
  */
 

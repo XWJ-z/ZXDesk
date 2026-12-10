@@ -5,7 +5,7 @@
  * 结构版本、迁移与只读降级状态、备份与导入结果等运行期信息；`storageInfo()` 从中挑出
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 const fs = require('node:fs');
@@ -128,13 +128,13 @@ module.exports = {
   },
 
   /**
-   * 功能：列出数据目录里现存的自动备份文件名（文件名带时间戳，按名字排序即时间顺序）。
+   * 功能：列出 `db-bak/` 里现存的自动备份文件名（文件名带时间戳，按名字排序即时间顺序）。
    * @returns {Array.<string>} 备份文件名数组；目录读不到时返回空数组
    */
   listBackups() {
     try {
       return fs
-        .readdirSync(this.dataDir)
+        .readdirSync(this.paths.autoBackupDir)
         .filter((f) => f.startsWith('zxdesk.db.bak-v'))
         .sort();
     } catch (_e) {

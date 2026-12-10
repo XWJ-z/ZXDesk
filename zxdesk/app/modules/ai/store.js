@@ -5,7 +5,7 @@
  * `aiSaveConfig()`（保存配置，key 明文只在这里的**一瞬间**被封装成密文）、
  * @author zx
  * @date   2026-09-15
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/18-ai辅助任务.md、docs/公共/开发方案/11-AI辅助任务-1期.md、docs/公共/开发方案/14-AI辅助任务-2期.md、docs/公共/开发方案/16-AI辅助任务-3期-AI工具调用与授权.md、modules/vault/store.js
  */
 

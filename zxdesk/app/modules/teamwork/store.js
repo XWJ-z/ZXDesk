@@ -5,7 +5,7 @@
  * 发送 / 标记已读 / 未读合计）的全部业务规则都落在这里。路由层只做「解析路径 + 读请求体」，
  * @author zx
  * @date   2026-09-12
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/17-对话.md、docs/公共/开发方案/06-对话-1期.md
  */
 const { addDays, nowStamp, notFoundErr, badRequest } = require('../../core/store/helpers.js');

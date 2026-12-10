@@ -81,7 +81,15 @@ const child = spawnSync(
     '-V2',
     nsi,
   ],
-  { stdio: 'inherit' },
+  {
+    stdio: 'inherit',
+    /**
+     * ⚠️ makensis 用当前 locale 把命令行参数转成 UTF-16。容器的 `LC_CTYPE` 是 `POSIX`（纯 ASCII），
+     * 仓库路径里带中文时直接 `FATAL: main argv conversion failed!`（exit 84）。
+     * 这里显式给一份 UTF-8 —— 路径全 ASCII 时它也无副作用。
+     */
+    env: { ...process.env, LC_ALL: 'C.UTF-8', LANG: 'C.UTF-8' },
+  },
 );
 if (child.error) die(`makensis 起不来：${child.error.message}`);
 if (child.status !== 0) die(`makensis 失败（exit ${child.status}）`);

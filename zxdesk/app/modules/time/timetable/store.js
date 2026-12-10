@@ -5,7 +5,7 @@
  * `listTerms` / `getTerm` / `createTerm` / `updateTerm` / `deleteTerm` / `clearTermData` 负责学期；
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md、docs/公共/架构文档/06-课表.md
  */
 const { nowStamp, numOr, sessionSig } = require('../../../core/store/helpers.js');

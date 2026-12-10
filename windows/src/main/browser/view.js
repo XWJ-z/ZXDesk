@@ -18,6 +18,18 @@ const WEB_SESSION_DEDUPE_MS = 1000;
 
 const DEFAULT_GATEWAY_PATH = '/app/zxdesk';
 
+/** Chromium 的「解析不了」错误码：`ERR_NAME_NOT_RESOLVED` / `ERR_NAME_RESOLUTION_FAILED`。 */
+const DNS_ERROR_CODES = new Set([-105, -137]);
+
+/**
+ * 这次加载失败是不是域名解析问题。
+ * 错误码优先（`-105` / `-137`），文案兜底 —— 不同 Electron 版本对 DNS 细分的码不一样。
+ */
+export function isDnsFailure(code, description) {
+  if (DNS_ERROR_CODES.has(Number(code))) return true;
+  return /ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION_FAILED|ERR_DNS/i.test(String(description ?? ''));
+}
+
 /** 日志里只留路径：完整 URL 的查询串可能带凭据（token / ticket）。 */
 function shortUrl(url) {
   try {
@@ -246,8 +258,9 @@ export class RemoteView {
     wc.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
       // -3 = ERR_ABORTED（用户中途取消 / 重定向），不是真失败
       if (!isMainFrame || errorCode === -3) return;
-      this.log(`页面加载失败：${errorCode} ${errorDescription} ${validatedURL}`);
-      this.onLoadFail?.({ url: validatedURL, code: errorCode, description: errorDescription });
+      const dnsFailure = isDnsFailure(errorCode, errorDescription);
+      this.log(`页面加载失败：${errorCode} ${errorDescription} ${validatedURL}${dnsFailure ? '（域名解析）' : ''}`);
+      this.onLoadFail?.({ url: validatedURL, code: errorCode, description: errorDescription, dnsFailure });
     });
   }
 

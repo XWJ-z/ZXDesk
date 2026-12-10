@@ -5,8 +5,8 @@
  * 本模块**自己不下载、不存任务、不存 Cookie**：解析与建任务转发给快手作品下载器（KSD），
  * @author zx
  * @date   2026-11-15
- * @since 0.9.7
- * 相关：docs/公共/架构文档/31-快手下载器.md、Project/Tools/ks-downloader/API.md
+ * @since 0.9.9
+ * 相关：docs/公共/架构文档/31-快手下载器.md、独立仓 03-KSD/API.md
  */
 
 const { AUTH_SECRET, store } = require('../../core/context.js');

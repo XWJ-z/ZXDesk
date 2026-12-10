@@ -14,7 +14,7 @@ import { AccessCodeRequiredError, WsClient } from './login/wsclient.js';
 import { SavedSession } from './store/session.js';
 import { TRUST, decideTrust } from './tls/tofu.js';
 
-export const APP_VERSION = '0.2.6';
+export const APP_VERSION = '0.2.7';
 
 const LINK_RELAY = '飞牛中继';
 const LINK_LAN = '局域网直连';
@@ -77,6 +77,13 @@ export class Controller {
      */
     this.probeFetcher = deps.probeFetcher || null;
     this.rpcFactory = deps.rpcFactory;
+    /**
+     * `DnsResolver`：WS 握手用它解析；「系统解析被绕过」时页面也要改走本机代理。
+     * 没注入时退回 Node 默认解析（老行为，不影响单测）。
+     */
+    this.dns = deps.dns || null;
+    /** `SessionProxy`：让远程视图分区走本机代理（页面也吃到 DoH 兜底）。 */
+    this.sessionProxy = deps.sessionProxy || null;
     /** 更新服务（`UpdateService`）。没注入时界面不显示更新入口，其余功能不受影响。 */
     this.updater = deps.updater || null;
     /** 公告服务（`NoticeService`）。 */
@@ -147,6 +154,14 @@ export class Controller {
     this.accessCodeAutoPassed = false;
     /** 本次 connect 是不是「访问码通过后的重登」（决定要不要清零轮次）。 */
     this.reloginFromAccessCode = false;
+    /** 最近一次页面加载失败（`enterBrowsing` 与事件回调共用，见 `handleLoadFailure`）。 */
+    this.lastLoadFail = null;
+    /** 这一轮浏览为「页面解析不了」挂过本机代理没有（只挂一次，⛔ 不来回抖动）。 */
+    this.dnsProxyRetried = false;
+    /** 页面正在被 `enterBrowsing` 加载：此时的失败由它统一处理，事件回调只记录。 */
+    this.loadingPage = false;
+    /** 「Not Found」提示的节流时间戳。 */
+    this.notFoundAt = 0;
   }
 
   baseState() {
@@ -1051,7 +1066,7 @@ export class Controller {
       deviceName: 'Windows-ZXDesk',
       // 每次 WS 握手现取远程视图分区里的 Cookie（访问码过了，网关凭据就在那儿）。
       gatewayCookie: () => this.handshakeCookie(entry, 'WS 握手 Cookie'),
-      rpcFactory: this.rpcFactory || ((url, cookie) => new WsClient({ url, cookie, onSelfSigned: (host, info) => this.requestTrust(host, info) })),
+      rpcFactory: this.rpcFactory || ((url, cookie) => this.defaultRpcFactory(url, cookie)),
       /**
        * `POST /app/ticket` 必须走**分区**的 fetch（`persist:zxdesk`），⛔ 不能用 `net.fetch`。
        *
@@ -1060,6 +1075,11 @@ export class Controller {
       onStep: (label) => this.patchConnect({ progress: label }),
     });
     return flow;
+  }
+
+  /** 默认的 WS 连接工厂：带上解析器（系统解析不通时由它走公共 DoH）。 */
+  defaultRpcFactory(url, cookie) {
+    return new WsClient({ url, cookie, dns: this.dns, onSelfSigned: (host, info) => this.requestTrust(host, info) });
   }
 
   /**
@@ -1650,6 +1670,10 @@ export class Controller {
     this.pendingEntry = null;
     // 新一轮浏览：还没真进过应用（探针判出 APP 才算），见 enteredApp 的说明
     this.enteredApp = false;
+    // 本轮的一次性状态：代理兜底只挂一次；「Not Found」提示不跨轮残留
+    this.dnsProxyRetried = false;
+    this.lastLoadFail = null;
+    this.notFoundAt = 0;
     this.state = {
       ...this.state,
       screen: 'browsing',
@@ -1669,13 +1693,80 @@ export class Controller {
     // 分区里一条都没有 ⇒ 页面按未登录处理，用户被迫再登一次（第二次视图已在，Cookie 才写对）。
     this.view.ensure();
     await this.applySessionCookies(entry);
+    // 登录阶段就发现「系统解析被绕过」：首屏直接把代理挂上，别等页面报错再补
+    await this.preparePageDns();
     this.view.setVisible(true);
-    const ok = await this.loadSafely(entry.startUrl());
+    this.loadingPage = true;
+    let ok;
+    try {
+      ok = await this.loadSafely(entry.startUrl());
+    } finally {
+      this.loadingPage = false;
+    }
     if (ok) await this.captureWebSession(entry);
     // 但**页面打不开是整页错误**（与登录失败区分：那个留在登录页），这里必须报出来，
-    if (!ok) {
-      this.notifyError('打不开页面', '页面没有加载出来，检查网络后点「重试」。', { url: entry.startUrl() });
+    if (!ok) await this.handleLoadFailure(entry.startUrl());
+  }
+
+  /**
+   * 登录阶段判过「系统解析不通、改走公共解析」⇒ 页面也走本机代理。
+   * ⛔ 没发生这种事就不挂：白绕一跳，出问题还多一层要排查。
+   */
+  async preparePageDns() {
+    if (!this.sessionProxy || this.sessionProxy.enabled) return;
+    if (!this.dns || typeof this.dns.bypassedRecently !== 'function') return;
+    if (!this.dns.bypassedRecently()) return;
+    let ok = false;
+    try {
+      ok = await this.sessionProxy.enable();
+    } catch (e) {
+      this.logError('挂本机代理失败', e);
     }
+    if (ok) this.log('登录阶段绕过了系统解析：页面改走本机代理');
+  }
+
+  /**
+   * 页面加载失败（事件回调入口）。`enterBrowsing` 正在加载时只记录，由它统一处理，
+   * ⛔ 两边都报会变成一条错误弹两遍。
+   */
+  async onPageLoadFail(info = {}) {
+    this.lastLoadFail = { ...info, at: Date.now() };
+    if (this.loadingPage) return;
+    if (this.state.screen !== 'browsing' && this.state.screen !== 'access') return;
+    await this.handleLoadFailure(info.url || '');
+  }
+
+  /**
+   * 打不开页面：域名解析不了就先挂本机代理重载一次，仍然不行才报错。
+   * @param {string} url
+   */
+  async handleLoadFailure(url) {
+    const fail = this.lastLoadFail && Date.now() - this.lastLoadFail.at <= 5000 ? this.lastLoadFail : null;
+    const dnsFailure = Boolean(fail && fail.dnsFailure);
+    const detail = fail ? { code: fail.code, description: fail.description, url } : { url };
+    if (dnsFailure && !this.dnsProxyRetried && this.sessionProxy && !this.sessionProxy.enabled) {
+      this.dnsProxyRetried = true;
+      let ok = false;
+      try {
+        ok = await this.sessionProxy.enable();
+      } catch (e) {
+        this.logError('挂本机代理失败', e);
+      }
+      if (ok) {
+        this.log('页面解析不了这个域名：已改走本机代理，重载一次');
+        this.notifyError('正在改用公共解析…', '这台电脑解析不了这个域名，已改用公共解析重试。', detail);
+        try {
+          this.view.reload();
+        } catch (e) {
+          this.logError('重载页面失败', e);
+        }
+        return;
+      }
+    }
+    const message = dnsFailure
+      ? '解析不了这个域名：检查网络后点「重试」，或改用 IP 地址 / FNID 连接。'
+      : '页面没有加载出来，检查网络后点「重试」。';
+    this.notifyError('打不开页面', message, detail);
   }
 
   /**
@@ -1885,6 +1976,18 @@ export class Controller {
     if (this.state.screen !== 'browsing') return;
     // 真的看见应用页了：这一轮才算「进过应用」，后面会话过期可以静默续（见 enteredApp）
     if (page === GATEWAY_PAGE.APP) this.enteredApp = true;
+    if (page === GATEWAY_PAGE.NOT_FOUND) {
+      // 网关对这个路径没有登记应用 / 应用没起来：页面只有一行 Not Found，不说清楚人就卡在这
+      const now = Date.now();
+      if (now - this.notFoundAt < 60_000) return;
+      this.notFoundAt = now;
+      this.notifyError(
+        '这个地址上没有 ZXDesk 应用',
+        'NAS 上的 ZXDesk 可能没有启动（应用中心显示启用失败 / 端口被占用），或地址与端口不对。',
+        { url: this.view.currentUrl?.() || this.entry?.baseUrl || '' },
+      );
+      return;
+    }
     if (page === GATEWAY_PAGE.ACCESS_CODE) {
       const entry = this.entry;
       if (!entry) return;
@@ -1986,7 +2089,7 @@ export class Controller {
       deviceId: this.prefs.get().deviceId,
       savedSecret: saved.session.secret,
       gatewayCookie: () => this.handshakeCookie(saved, '恢复登录握手 Cookie'),
-      rpcFactory: this.rpcFactory || ((url, cookie) => new WsClient({ url, cookie, onSelfSigned: (host, info) => this.requestTrust(host, info) })),
+      rpcFactory: this.rpcFactory || ((url, cookie) => this.defaultRpcFactory(url, cookie)),
       fetcher: this.probeFetcher || this.fetcher,
       onStep: (label) => this.log(`恢复登录：${label}`),
     });
@@ -2046,7 +2149,7 @@ export class Controller {
       password: credential.password,
       deviceId: this.prefs.get().deviceId,
       gatewayCookie: () => this.handshakeCookie(saved, '密码重登握手 Cookie'),
-      rpcFactory: this.rpcFactory || ((url, cookie) => new WsClient({ url, cookie, onSelfSigned: (host, info) => this.requestTrust(host, info) })),
+      rpcFactory: this.rpcFactory || ((url, cookie) => this.defaultRpcFactory(url, cookie)),
       fetcher: this.probeFetcher || this.fetcher,
       onStep: (label) => this.log(`密码重登：${label}`),
     });

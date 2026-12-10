@@ -7,7 +7,7 @@
  * `dirGrantAuthorize()` 在校验过宿主授权列表之后登记 / 刷新一行；
  * @author zx
  * @date   2026-11-09
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/29-加密信息.md、docs/公共/开发方案/2026-11-09-0.9.8-第11轮修改-回单.md
  */
 
@@ -29,8 +29,8 @@ const PURPOSE_MAX = 40;
  */
 function revokeRefusedText(gwUser) {
   return gwUser && gwUser.isAdmin
-    ? '请到 应用中心-ZXDesk工作台-应用设置-访问权限 中移除'
-    : '请联系飞牛管理员到 应用中心-ZXDesk工作台-应用设置-访问权限 中移除处理';
+    ? '请到 应用中心-zx一站式数据管家-应用设置-访问权限 中移除'
+    : '请联系飞牛管理员到 应用中心-zx一站式数据管家-应用设置-访问权限 中移除处理';
 }
 
 /**
@@ -247,7 +247,7 @@ module.exports = {
         const out = await this.dirGrantList(Number(uid), gwUser);
         out.note =
           `已从清单移除。注意：${up ? `「${up}」` : '上级目录'}仍然授权给本应用，` +
-          '所以这个文件夹还能被访问 —— 要收回请到 应用中心-ZXDesk工作台-应用设置-访问权限 里移除那条上级授权。';
+          '所以这个文件夹还能被访问 —— 要收回请到 应用中心-zx一站式数据管家-应用设置-访问权限 里移除那条上级授权。';
         return out;
       }
       throw Object.assign(new Error(revokeRefusedText(gwUser)), { code: 'REVOKE_REFUSED', status: 409 });

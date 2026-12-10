@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-10-13
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/15-数码管理.md、core/slots.js、desktop/views/settings.js
  */
 

@@ -5,7 +5,7 @@
  * `today()` / `nowStamp()` / `compactStamp()` 产出本地时间字符串，`addDays()` 做日期偏移；
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 

@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/07-前端-电脑版与手机版.md
  */
 
@@ -162,12 +162,10 @@ export function closeSheet(opts) {
   const r = state.confirmResolve;
   state.confirmResolve = null;
   if (r) r(false);
-  // ⭐⭐ 第七轮：把 `openSheet()` 压的那一条历史退掉。
-  //    ⚠️⚠️ `fromPop` 为真时**绝不能再退**：这一趟本来就是「用户按了返回、浏览器把弹层那条
-  //    记录弹掉了」触发的 —— 再退一次就多吃掉用户一条历史（表现：连按两次返回才退一屏）。
-  // ⚠️⚠️ 还要认「这条历史真的是我们压的」：宿主 WebView 偶尔吞掉 `pushState`（`openSheet()` 里是 try/catch 忽略的），
-  //    此时 `history.state` 不含 `zxSheet` —— 再 `back()` 就会退到**上一张真实页面**，
-  //    表现正是「取消一个弹层，整屏重新加载」。
+  // 只在「这条历史是 openSheet() 压的」且不是 popstate 触发时才退。
+  // fromPop 为真时这一趟已在退，再退会多吃用户一条历史。
+  // history.state 缺 zxSheet 说明 pushState 被宿主 WebView 吞掉，
+  // 此时 back() 会退到上一张真实页面（表现：取消弹层整屏重新加载）。
   if (wasOpen && !(opts && opts.fromPop) && history.state && history.state.zxSheet) {
     // ⚠️ 计数器：`history.back()` 是**异步**的，回执那个 `popstate` 到达时弹层早已关掉
     //    （`isSheetOpen()` 为假）⇒ 宿主不能只靠「弹层还开着吗」判断，必须认这个标记。

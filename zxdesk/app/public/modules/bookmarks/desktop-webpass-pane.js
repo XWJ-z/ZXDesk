@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-09-29
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/开发方案/27-网址与密码合并屏.md、core/slots.js
  */
 

@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-11-09
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/29-加密信息.md、docs/公共/开发方案/2026-11-09-0.9.8-第11轮修改-回单.md
  */
 
@@ -174,7 +174,7 @@ export function grantsHtml(data) {
           ${acts
             .map(
               ([act, label]) =>
-                `<button class="grant-act${act === 'remove' ? ' danger' : ''}" type="button" data-grant-act="${act}" data-grant-path="${esc(p)}">${esc(label)}</button>`,
+                `<button class="grant-act zx-gloss zx-gloss--sm${act === 'remove' ? ' zx-gloss--danger' : ''}" type="button" data-grant-act="${act}" data-grant-path="${esc(p)}">${esc(label)}</button>`,
             )
             .join('')}
         </div>
@@ -189,12 +189,12 @@ export function grantsHtml(data) {
   const banner =
     data.reachable === false
       ? `<div class="grant-banner">${esc(data.message || GRANT_TEXT.UNKNOWN_NOTE)}
-           <button class="grant-act" type="button" data-grant-act="refresh">${esc(GRANT_TEXT.REFRESH)}</button></div>`
+           <button class="grant-act zx-gloss zx-gloss--sm" type="button" data-grant-act="refresh">${esc(GRANT_TEXT.REFRESH)}</button></div>`
       : '';
   return `${head}${banner}
     <div class="grant-list">${rows || `<div class="grant-empty">${esc(GRANT_TEXT.EMPTY)}</div>`}</div>
     <div class="grant-foot">
-      <button class="grant-add" type="button" data-grant-act="add">${esc(addLabel)}</button>
+      <button class="grant-add zx-gloss zx-gloss--sm" type="button" data-grant-act="add">${esc(addLabel)}</button>
       <span class="grant-remove-note">${esc(GRANT_TEXT.REMOVE_NOTE)}</span>
     </div>`;
 }
@@ -231,7 +231,7 @@ export async function mountGrants(host, opts) {
     } catch (e) {
       host.innerHTML = `<div class="grant-head">${esc(GRANT_TEXT.HEAD)}</div>
         <div class="grant-empty">${esc(e.message || '读取授权目录失败')}
-          <button class="grant-act" type="button" data-grant-act="refresh">${esc(GRANT_TEXT.REFRESH)}</button></div>`;
+          <button class="grant-act zx-gloss zx-gloss--sm" type="button" data-grant-act="refresh">${esc(GRANT_TEXT.REFRESH)}</button></div>`;
       return;
     }
     host.innerHTML = grantsHtml(data);
@@ -243,8 +243,8 @@ export async function mountGrants(host, opts) {
         slot.classList.remove('dim');
         slot.innerHTML = `<input class="grant-input" type="text" maxlength="40"
             value="${esc(currentPurpose(data, editing))}" placeholder="${esc(GRANT_TEXT.PURPOSE_PH)}" />
-          <button class="grant-act" type="button" data-grant-act="save" data-grant-path="${esc(editing)}">${esc(GRANT_TEXT.SAVE)}</button>
-          <button class="grant-act" type="button" data-grant-act="cancel">${esc(GRANT_TEXT.CANCEL)}</button>`;
+          <button class="grant-act zx-gloss zx-gloss--sm" type="button" data-grant-act="save" data-grant-path="${esc(editing)}">${esc(GRANT_TEXT.SAVE)}</button>
+          <button class="grant-act zx-gloss zx-gloss--sm" type="button" data-grant-act="cancel">${esc(GRANT_TEXT.CANCEL)}</button>`;
         const input = slot.querySelector('input');
         if (input) {
           input.focus();

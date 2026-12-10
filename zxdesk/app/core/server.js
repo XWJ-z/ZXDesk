@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-10
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/01-架构总览.md
  */
 'use strict';
@@ -293,6 +293,13 @@ function listen(port, remaining) {
         .catch((e) => logLine('warn', `数据位置授权体检未完成: ${(e && e.message) || e}`));
     }
     logLine('info', `ZXDesk 服务已启动: http://0.0.0.0:${port}（版本 ${APP_VERSION}）`);
+    // 顺延过的端口要写明白：局域网直连的人照 8990 敲会打开别的应用，而飞牛桌面入口走网关 Socket 不受影响
+    if (port !== BASE_PORT) {
+      logLine(
+        'warn',
+        `局域网入口已改到 ${port}（${BASE_PORT} 与之前的端口被其它进程占用）；飞牛桌面入口走网关 Socket，不受影响`,
+      );
+    }
     listenGatewaySocket(); // 端口起来了再挂网关通道（两条通道互不阻塞）
   });
 }

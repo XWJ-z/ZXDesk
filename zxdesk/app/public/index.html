@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ZXDesk工作台</title>
+    <title>zx一站式数据管家</title>
     <script>
       /* 入口分流（电脑版页面）—— 手机版就是手机版，电脑版就是电脑版，界面上没有切换入口。
          这里只做一件事：看着像手机就送去 /mobile/。
@@ -134,12 +134,31 @@
          ⚠️ 资源地址**一律相对路径**（网关挂载前缀下绝对路径会打到系统根）—— 见上方引导脚本里的说明 -->
     <link rel="stylesheet" href="core/tokens.css" />
     <link rel="stylesheet" href="desktop/app.css" />
+    <!-- 可复用界面件（app/public/ui/）：矢量图标约定 ＋ 发光搜索框 ＋ 悬停气泡提示 ＋ 玻璃键 ＋ 弹性开关。
+         ⚠️ 新加的可复用样式一律进 ui/，⛔ 别再往 app.css 里各写一份（见 ui/README.md）。 -->
+    <link rel="stylesheet" href="ui/icons.css" />
+    <link rel="stylesheet" href="ui/glow-search.css" />
+    <link rel="stylesheet" href="ui/hover-tip.css" />
+    <link rel="stylesheet" href="ui/glossy-button.css" />
+    <link rel="stylesheet" href="ui/bounce-switch.css" />
     <!-- ⭐ 0.9.1：「关于我们 / 联系与反馈」两份弹窗的样式。**两端共用一份**（`core/about.css`），
          所以放在 app.css 之后 —— 它要用本文件的 `--border` / `--panel-2` 等别名，
          变量是运行期解析的，顺序不影响取值，排在后面只为「就近覆盖」时不用再提优先级。 -->
     <link rel="stylesheet" href="core/about.css" />
+    <!-- ⭐ 0.9.11：赞赏是**独立一整屏**，样式与内容都只有一份（`core/reward.css` / `core/reward.js`），
+         与手机版 `#view-reward` 逐字同源。 -->
+    <link rel="stylesheet" href="core/reward.css" />
   </head>
   <body>
+ <!-- 矢量图标表（`ui/icons.css` 的约定）：图形只写一份，用 <use href="#…"> 引用。
+         ⛔ 界面上的图标不再用 emoji —— 字形随系统变、尺寸对不齐、也没法跟着文字色走。
+         ⚠️ 颜色 / 线宽由**使用处**的 <svg> 给（currentColor ＋ stroke-width），这里只留形状。 -->
+    <svg class="ui-sprite" aria-hidden="true" focusable="false">
+      <symbol id="ui-i-gear" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3.2" />
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 0 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 0 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 0 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 0 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" />
+      </symbol>
+    </svg>
     <div id="app" class="app">
       <!-- 左侧栏：搜索 + 三个平级主导航（首页看板 / 项目任务 / 大学课表）+ 底部工具 -->
       <aside class="sidebar">
@@ -165,7 +184,7 @@
         <div class="sidebar-head">
           <div class="brand">
             <span class="brand-logo">ZX</span>
-            <span class="brand-name">ZXDesk工作台</span>
+            <span class="brand-name">zx一站式数据管家</span>
           </div>
           <!-- ⚠️ 下面这一格（以及全页其它文本框）是「防浏览器自动填充」的**静态骨架**（0.4.4 起，0.4.5 修正）：
                `autocomplete="off"` ＋ 中性 `name` ＋ 三家密码管理器的忽略标记 ＋ **初始 readonly**。
@@ -219,7 +238,7 @@
                所以排在更上面、用的是次级按钮的描边样式，不抢主操作的注意力。
                ⚠️ 弹窗内容两端共用一份（`core/about.js`），⛔ 别把文案抄到这里来。 -->
           <div class="foot-about">
-            <button id="btn-about" class="btn btn-line foot-btn" title="关于我们（各端介绍 / 下载地址 / 打赏）">
+            <button id="btn-about" class="btn btn-line foot-btn" title="关于我们（各端介绍 / 下载入口 / 助力名单）">
               ⓘ 关于我们
             </button>
             <button id="btn-contact" class="btn btn-line foot-btn" title="联系与反馈（交流群 / 问题反馈）">
@@ -228,8 +247,14 @@
           </div>
           <button id="btn-refresh" class="btn btn-line foot-btn" title="重新读取数据库的数据">↻ 刷新</button>
           <!-- ⭐ 0.2.1：账号 / 成员 / 导出备份 三个入口全部收进「设置」，侧栏底部只留这一扇门 -->
+ <!-- ⭐ 设置入口的齿轮是**内联 SVG**（矢量），⛔ 不再用 emoji：
+               字形随系统变、尺寸对不齐、也没法跟着按钮文字色走。
+               同一枚齿轮在设置页屏头还用一次（见 #settings-view 的 .home-logo）。 -->
           <button id="btn-settings" class="btn btn-primary foot-btn" title="设置（账号 / 成员 / 备份 / 课表）">
-            ⚙ 设置
+            <svg class="ui-ico" width="15" height="15" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <use href="#ui-i-gear" />
+            </svg>
+            设置
           </button>
         </div>
       </aside>
@@ -377,15 +402,100 @@
              ⚠️ 「我的账号」原来是一整屏（#account-view），0.4.1 起改为嵌进右侧的「账号设置」栏；
              ⚠️「成员管理」原来也是一整屏（#admin-view），0.4.1 第二轮起改为左菜单里的一栏
              （内容由 desktop/views/admin.js 画进那一栏的 #admin-body）。 -->
+        <!-- ⭐ 「关于我们」是一**整屏**（不再弹窗）：各端介绍、下载入口、助力码与助力名单都摊开看，
+             名单里的昵称长一点也不会被 760px 的弹窗挤成两行。
+             ⚠️ 这一屏必须进 `desktop/shell.js` 的 `VIEW_NODES`，否则 `showView('about')`
+             会把全屏都藏掉、什么都不显示。正文只有一份（`core/about.js`），与手机版同源。 -->
+        <section id="about-view" class="view hidden">
+          <div class="home-head">
+            <div class="home-title">
+              <span class="home-logo" aria-hidden="true">
+                <svg
+                  class="ui-ico ui-ico--brand"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.7"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v5.6M12 7.6h.01" />
+                </svg>
+              </span>
+              <h2>关于我们</h2>
+            </div>
+          </div>
+          <div id="about-body"><!-- JS 渲染：正文由 core/about.js 给 --></div>
+        </section>
+
         <section id="settings-view" class="view hidden">
           <div class="home-head">
             <div class="home-title">
-              <span class="home-logo">⚙️</span>
+              <span class="home-logo" aria-hidden="true">
+                <svg class="ui-ico ui-ico--brand" width="22" height="22" stroke="currentColor" stroke-width="1.7">
+                  <use href="#ui-i-gear" />
+                </svg>
+              </span>
               <h2>设置</h2>
  <!-- ⭐ 版本 / 数据状态一行（0.4.1：「移动到设置旁边显示」）——
                    以前它贴在左菜单最底下，得把左菜单扫到底才看得见；现在紧跟标题，一进设置页就读到。
                    ⚠️ 内容是 JS 写的（settings.js 的 renderSettings()），节点留在这里当静态骨架 -->
               <span id="set-head-note" class="set-foot"></span>
+            </div>
+ <!-- 全局设置页的搜索（发光搜索框，样式在 `ui/glow-search.css`）：
+                 输入即筛左菜单（`desktop/views/settings.js` 的 applySetFilter()），回车落到第一个命中的分栏。
+                 ⚠️ 它是**静态骨架**、⛔ 不住 `#settings-body`：那个容器每次重画，框落在里面就会「只能打一个字」。
+                 自动填充守卫同其它常驻文本框（`autocomplete="off"` ＋ 中性 name ＋ 三家忽略标记 ＋ 初始 readonly）。 -->
+            <div class="zx-search" id="set-search" role="search">
+              <div class="zx-search__glow" aria-hidden="true"></div>
+              <div class="zx-search__dark" aria-hidden="true"></div>
+              <div class="zx-search__dark" aria-hidden="true"></div>
+              <div class="zx-search__dark" aria-hidden="true"></div>
+              <div class="zx-search__white" aria-hidden="true"></div>
+              <div class="zx-search__border" aria-hidden="true"></div>
+              <div class="zx-search__main">
+                <input
+                  class="zx-search__input"
+                  id="set-q"
+                  type="text"
+                  role="searchbox"
+                  name="q"
+                  placeholder="搜索设置项"
+                  aria-label="搜索设置项"
+                  autocomplete="off"
+                  data-autofill-guard
+                  data-lpignore="true"
+                  data-1p-ignore
+                  data-bwignore="true"
+                  readonly
+                />
+                <div class="zx-search__input-mask" aria-hidden="true"></div>
+                <div class="zx-search__clear-ring" aria-hidden="true"></div>
+                <button class="zx-search__clear" id="set-q-clear" type="button" aria-label="清空搜索">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                       stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+                <span class="zx-search__icon" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                       stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+                    <circle stroke="url(#gs-mag-ring)" r="8" cy="11" cx="11"></circle>
+                    <line stroke="url(#gs-mag-stick)" y2="16.65" y1="22" x2="16.65" x1="22"></line>
+                    <defs>
+                      <linearGradient gradientTransform="rotate(50)" id="gs-mag-ring">
+                        <stop class="zx-search__stop-a" offset="0%"></stop>
+                        <stop class="zx-search__stop-b" offset="50%"></stop>
+                      </linearGradient>
+                      <linearGradient id="gs-mag-stick">
+                        <stop class="zx-search__stop-b" offset="0%"></stop>
+                        <stop class="zx-search__stop-c" offset="50%"></stop>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                </span>
+              </div>
             </div>
           </div>
           <div id="settings-body" class="settings-body"><!-- JS 渲染：左菜单 + 右内容 --></div>
@@ -658,7 +768,10 @@
  ⭐ 2026-10-04：显示文案从「对话设置」改成「设置」（`title` 与处理函数不动）；
                  页头那颗常驻「连接状态」徽标已**整颗移除**（⚠️ 别只改文案；同时去掉状态点与它的对齐依赖）。 -->
             <button id="teamwork-settings-btn" class="btn btn-line btn-sm" type="button" title="对话设置（提醒时刻等）">
-              ⚙ 设置
+              <svg class="ui-ico" width="14" height="14" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <use href="#ui-i-gear" />
+              </svg>
+              设置
             </button>
           </div>
           <div class="teamwork-wrap">
@@ -963,6 +1076,11 @@
     <link rel="modulepreload" href="desktop/views/home.js" />
     <link rel="modulepreload" href="desktop/views/search.js" />
     <link rel="modulepreload" href="desktop/views/settings.js" />
+    <!-- ⭐ 赞赏（关于页里的左卡 ＋ 名单）：`core/about.js` 静态 import 它，
+         漏这一行就退回逐层发现的串行往返（frontend-modules 钉着双向等式）。 -->
+    <link rel="modulepreload" href="core/reward.js" />
+    <link rel="modulepreload" href="core/qr.js" />
+    <link rel="modulepreload" href="core/seen-version.js" />
     <!-- ⭐ 0.9.8 第 11 轮：设置页的「个人授权目录」用的公用件（core/grants.js）。
          ⚠️ 它被 `desktop/views/settings.js` **静态** import ⇒ 必须在这里登记
          （`frontend-modules.test.js` 钉着「modulepreload ⟷ 入口静态 import 图」的双向等式）。 -->

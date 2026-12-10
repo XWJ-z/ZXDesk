@@ -1,7 +1,7 @@
 {
   ".url": {
     "zxdesk.main": {
-      "title": "ZXDesk工作台",
+      "title": "zx一站式数据管家",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
       "protocol": "",
@@ -23,7 +23,7 @@
       "allUsers": true
     },
     "zxdesk.lan": {
-      "title": "ZXDesk工作台（局域网直连）",
+      "title": "zx一站式数据管家（局域网直连）",
       "icon": "images/icon_{0}.png",
       "type": "iframe",
       "protocol": "http",

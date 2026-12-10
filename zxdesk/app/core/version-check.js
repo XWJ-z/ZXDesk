@@ -5,7 +5,7 @@
  * 「本机这份飞牛包相对服务器是**旧了**、**还是比服务器更新**」判成四个状态之一
  * @author zx
  * @date   2026-10-27
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：Project/server/update-api/README.md、Project/windows/src/main/update/client.js、
  */
 

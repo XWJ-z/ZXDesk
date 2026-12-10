@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/07-前端-电脑版与手机版.md
  */
 
@@ -57,6 +57,7 @@ export const state = {
   // （前者不能判显隐、后者要真的一颗入口都不画），见 shell.js 的 applyPrefsVisibility()。
   modules: null,
   setPane: 'modules', // 设置页左侧选中的那一栏（'data' / 'modules' / 'account' / 'members' / 'backup' / 'org'）
+  setQuery: '', // 设置页的搜索词（只筛左菜单，不取数；切栏重画时要留着）
   adminUsers: null, // 成员列表（仅管理员的「设置 → 成员管理」栏用）
   adminMeId: null, // 成员列表里「我」的账号 id
   allowSelfRegister: true, // 自主注册开关（同一栏）

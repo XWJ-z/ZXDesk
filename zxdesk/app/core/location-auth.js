@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-11-10
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md、https://developer.fnnas.com/api/authorization/overview/
  */
 'use strict';

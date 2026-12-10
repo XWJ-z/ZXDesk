@@ -318,24 +318,48 @@ svg {
  * （每一行 `.mrow` 自己带白底 + 阴影 + 18px 圆角），块与块之间却**什么都没有**：
  * ⚠️ 只作用于设置页（`.sec-card` 是这一屏自己的类），⛔ 不动「今天」那一屏的 `.sec`。 */
 .sec-card {
-  margin-top: 14px;
-  padding: 4px 14px 6px;
+  /* 组间距 30px：其中约 22px 给卡外的组标题，卡与卡之间才是剩下的留白 */
+  margin-top: 30px;
+  padding: 2px 14px 4px;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
 }
-/* 卡里的标题行：不再吃 `-10px` 的负外距（那是给「无卡」的旧形态留的），直接在卡的 padding 里 */
+/* 卡内标题：变成「卡里的小号灰字小节标题」（外层 `.set-part` 才是组卡，见下方）。 */
+.sec-card > .sec-head,
 .sec-card > .sec-head.fold {
-  margin: 0 0 2px;
-  padding: 8px 0;
-  min-height: 46px;
+  margin: 0;
+  padding: 0 0 8px;
+  min-height: 0;
+  background: transparent;
 }
 .sec-card > .sec-head.fold .sec-title {
-  font-size: 14.5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
 }
 .sec-card > .sec-head.fold.on {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+}
+/* 折叠态 = 这一块只是清单里的一行，不画卡（点开那一项才变成卡）。
+   ⚠️ 不加这段就会出现「每行一张小卡、行间还有空隙」—— 手机上整屏全是白块。 */
+.sec-card.folded {
+  margin-top: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--line);
+}
+.sec-card.folded > .sec-head,
+.sec-card.folded > .sec-head.fold {
+  margin: 0;
+  padding: 14px 0;
+}
+.sec-card.folded:last-of-type {
+  border-bottom: 0;
 }
 /* 卡内的行：透明底 + 分隔线（首尾不带线），⛔ 不再各带一张白卡 */
 .sec-card .mrow {
@@ -524,16 +548,33 @@ svg {
   display: none;
 }
 
-/* 分段标题：给视线一个落点（应用与账号 / 功能模块） */
-.set-grp {
-  margin: 22px 2px 0;
+/* 一段 = 一张组卡（参考图：整段一张白卡，行间只有细线） */
+.set-part {
+  margin-top: 22px;
+  padding: 2px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+/* 段标题提到卡外：负 margin 抵消卡的 margin-top 与左右内边距 */
+.set-part > .set-grp {
+  margin: -22px -14px 8px;
+  padding: 0 2px;
   color: var(--ink-3);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
-.set-part:first-of-type .set-grp {
-  margin-top: 18px;
+.set-part:first-of-type > .set-grp {
+  margin-top: -22px;
+}
+/* 段卡里的每一块不再自己画卡（否则就是卡中卡） */
+.set-part .sec-card {
+  margin-top: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* 分块头的第二行：一句话说清「这块里装的是什么」，**收起时也看得见** */
@@ -4286,9 +4327,51 @@ svg {
   transform: scale(0.94);
 }
 .m-mini.danger {
+  /* 浅红底药丸（与桌面 `.set-row.danger .set-val` 同一套观感） */
+  color: var(--zx-danger-ink, #9f1239);
+  border-color: transparent;
+  background: var(--zx-danger-soft, #fff1f2);
+}
+
+/* ---------- 设置 · 表单（标签在上、输入全宽、错误在下） ----------
+   与桌面 `.set-field` 同名同款，只按手机尺寸调高度与圆角。 */
+.set-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.set-field:last-of-type {
+  border-bottom: 0;
+}
+.set-field-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.set-field input,
+.set-field select,
+.set-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+}
+.set-field-error {
+  margin: 0;
+  font-size: 12px;
   color: var(--danger);
-  border-color: rgba(239, 68, 68, 0.35);
-  background: rgba(239, 68, 68, 0.06);
+}
+.set-field-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
 }
 
 /* ============================================================================
@@ -5095,11 +5178,14 @@ svg {
    原来它和**主屏那一行**（日期 + 整周格子图标）共用 `.tt-sec`，而主屏那条规则带着
    ⇒ 一个类名被两个组件共用，已经拆开；这条**必须显式 `display: block`**（别再指望默认值）。 */
 .tt-set-sec {
+  /* 与桌面同一条：面板嵌在组卡里，⛔ 不再套第二层卡 */
   display: block;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 10px 10px 4px;
-  margin-bottom: 10px;
+  padding: 10px 0 4px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+.tt-set-sec:last-of-type {
+  border-bottom: 0;
 }
 .tt-sec-h {
   display: flex;
@@ -10231,7 +10317,7 @@ button.cal-m-row:active {
 /* ---------- 首页看板的「默认视图」药丸---------- */
 /* ⭐ 这一颗长在**设置页**的「日历」块里（由 `modules/calendar/mobile-settings-pane.js` 画）：
    日历的 `switchField` 已改成 `null`（不可关的模块）⇒ 设置页不再给它画开关，替代品就是这颗药丸。
-    ⚠️ 它是**本端自己的一份**：电脑端那颗用的是设置页现成的 `.set-switch`（42×24 的方胶囊），
+    ⚠️ 它是**本端自己的一份**：电脑端那颗用的是设置页现成的 `.set-switch`（渐变弹性开关），
    别改成 `.cal-sw`：那会变成「一个类名给两个组件用」。 */
 .cal-pref {
   display: flex;

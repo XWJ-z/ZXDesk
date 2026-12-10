@@ -5,7 +5,7 @@
  * `time_trip_points`（轨迹点与打卡点，靠 `kind` 区分）/ `time_trip_prefs`（每账号一行：三档出发提醒开关），
  * @author zx
  * @date   2026-09-28
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/24-行程.md、docs/公共/开发方案/25-行程-1期.md
  */
 module.exports = {

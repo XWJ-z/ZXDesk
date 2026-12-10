@@ -6,6 +6,8 @@ import crypto from 'node:crypto';
 import net from 'node:net';
 import tls from 'node:tls';
 
+import { isConnectFailure, isRelayHost } from '../connection/resolver.js';
+
 export const OPCODE = Object.freeze({ CONT: 0x0, TEXT: 0x1, BINARY: 0x2, CLOSE: 0x8, PING: 0x9, PONG: 0xa });
 
 /** 服务端关连接 / 发送失败 —— 上层据此重连重试，别直接甩给用户。 */
@@ -130,11 +132,14 @@ export function parseHandshakeResponse(text) {
  * @param {object} options
  */
 export class WsClient {
-  constructor({ url, cookie = null, timeoutMs = 20000, onSelfSigned = null }) {
+  constructor({ url, cookie = null, timeoutMs = 20000, onSelfSigned = null, dns = null }) {
     this.url = url;
     this.cookie = cookie;
     this.timeoutMs = timeoutMs;
     this.onSelfSigned = onSelfSigned;
+    /** `DnsResolver`：握手建连用它解析（系统不通时走公共解析）。没注入就走 Node 默认解析。 */
+    this.dns = dns;
+    this.dnsRetried = false;
     this.socket = null;
     this.buffer = Buffer.alloc(0);
     this.handshakeDone = false;
@@ -161,6 +166,44 @@ export class WsClient {
 
   async connect() {
     if (this.connected) return;
+    try {
+      await this.open();
+    } catch (error) {
+      // 中继域名解析到了却连不上（GeoDNS 给了不可达的节点）：换一批地址再试一次
+      if (!(await this.retryWithFreshDns(error))) throw error;
+    }
+  }
+
+  /**
+   * 建连失败时，若是中继域名且属于「连不上 / 超时」，强制重查一次解析再试一遍。
+   * @returns {Promise<boolean>} 是否已经用新地址重试成功
+   */
+  async retryWithFreshDns(error) {
+    if (this.dnsRetried) return false;
+    if (!this.dns || typeof this.dns.refreshIfChanged !== 'function') return false;
+    const host = hostOf(this.url);
+    if (!host || !isRelayHost(host) || !isConnectFailure(error)) return false;
+    let fresh;
+    try {
+      fresh = await this.dns.refreshIfChanged(host);
+    } catch {
+      /* 重查失败当没有新地址，按原失败路径报错 */
+    }
+    if (!Array.isArray(fresh) || !fresh.length) return false;
+    this.dnsRetried = true;
+    await this.open(fresh);
+    return true;
+  }
+
+  /**
+   * @param {string[]|null} [addresses] - 直接用这批地址建连（跳过解析）；TLS 的 SNI 仍是原域名
+   */
+  async open(addresses = null) {
+    // 重试时要把上一次失败的收尾状态清掉，否则 write() 会因为 `closed` 直接吞掉帧
+    this.closed = false;
+    this.connected = false;
+    this.handshakeDone = false;
+    this.buffer = Buffer.alloc(0);
     const parsed = new URL(this.url);
     const secure = parsed.protocol === 'wss:';
     const host = parsed.hostname.replace(/^\[|\]$/g, '');
@@ -176,6 +219,8 @@ export class WsClient {
 
     await new Promise((resolve, reject) => {
       const options = { host, port, servername: net.isIP(host) ? undefined : host };
+      if (Array.isArray(addresses) && addresses.length) options.host = String(addresses[0]);
+      if (this.dns && typeof this.dns.lookup === 'function' && !net.isIP(host)) options.lookup = this.dns.lookup.bind(this.dns);
       const socket = secure ? tls.connect({ ...options, rejectUnauthorized: false }) : net.connect(options);
       let settled = false;
       const fail = (err) => {
@@ -361,6 +406,15 @@ export class WsClient {
     this.socket = null;
     const err = new WsClosedError();
     for (const waiter of this.waiters.splice(0)) waiter.reject(err);
+  }
+}
+
+/** 地址里的主机名（去掉 IPv6 方括号、转小写）；坏地址返回空串。 */
+function hostOf(url) {
+  try {
+    return new URL(String(url ?? '')).hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  } catch {
+    return '';
   }
 }
 

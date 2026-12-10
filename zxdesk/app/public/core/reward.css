@@ -1,0 +1,291 @@
+/* ============================================================================
+ * 【共用】赞赏（关于页里的左卡 ＋ 右栏的「感谢星粮 · 赞赏名单」）
+ *
+ * 这一份样式**两端共用**（电脑版关于弹窗与手机版关于抽屉里是同一份 HTML，
+ * 见 `public/core/reward.js`）。放进 `core/` 而不是各自 app.css 的理由：
+ * 内容是同一份，样式再分两份就必然漂。
+ *
+ * 做法：颜色一律取共用令牌（`--zx-*`）；**各端自己那一档**（边框 / 浅底 / 圆角）
+ * 用 `var(--A, var(--B))` 回退 —— 电脑版认 `--border` / `--panel-2` / `--radius-sm`，
+ * 手机版认 `--line` / `--surface-2` / `--r-card`，谁有就用谁的，⛔ 别在这里写死颜色。
+ *
+ * ⚠️ 注释以外不许出现中文字符（`css-integrity.test.js` 按这条判红），文案一律由 JS 给。
+ * ⚠️ 类名一个都不带 `btn`：两端的按钮体系不通用（同 `about.css` 的理由）。
+ * ==========================================================================*/
+
+/* ---- 左卡（支持作者）：整块居中，标题 / 码 / 金句 / 扫码提示是一条中轴线 ---- */
+.rw-card {
+  padding: 16px 16px 18px;
+  border: 1px solid var(--border, var(--line));
+  border-radius: var(--radius-sm, var(--r-card, 12px));
+  background: var(--panel-2, var(--surface-2, transparent));
+  text-align: center;
+}
+
+.rw-title {
+  margin: 0 0 8px;
+  font-size: 1.02em;
+  font-weight: 600;
+  color: var(--zx-warn-ink);
+}
+
+.rw-lead {
+  margin: 0 0 12px;
+  color: var(--zx-ink-2);
+  font-size: 0.92em;
+}
+
+.rw-qr {
+  margin: 0;
+}
+
+.rw-qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm, var(--r-card, 12px));
+}
+
+.rw-motto {
+  margin: 12px 0 0;
+  color: var(--zx-ink);
+  font-size: 0.92em;
+}
+
+/* 金色那一条（「微信扫一扫 · 金额随意」）：只借语义色令牌，⛔ 不自造金色 */
+.rw-hint {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--zx-warn-soft);
+  color: var(--zx-warn-ink);
+  font-size: 0.88em;
+}
+
+.rw-note {
+  margin: 8px 0 0;
+  color: var(--zx-ink-2);
+  font-size: 0.86em;
+}
+
+/* ---- 右栏的卡片块（名单 / 也可以用） ---- */
+.rw-sec {
+  margin: 0 0 12px;
+  padding: 14px;
+  border: 1px solid var(--border, var(--line));
+  border-radius: var(--radius-sm, var(--r-card, 12px));
+  background: var(--panel-2, var(--surface-2, transparent));
+}
+
+.rw-h {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.rw-h-ico {
+  color: var(--zx-warn);
+}
+
+.rw-h small {
+  color: var(--zx-ink-2);
+  font-size: 0.82em;
+  font-weight: 400;
+}
+
+.rw-h-tip {
+  margin-left: auto;
+  color: var(--zx-ink-2);
+  font-size: 0.78em;
+  font-weight: 400;
+}
+
+/* ---- 感谢名单的舞台：列表住在这里，鼠标移动时整张表轻微倾斜（`bindRewardTilt()`） ---- */
+.rw-stage {
+  position: relative;
+  min-height: 96px;
+  padding: 8px;
+  border-radius: var(--radius-sm, var(--r-card, 12px));
+  background: linear-gradient(160deg, var(--zx-warn-soft), var(--zx-bg));
+  perspective: 720px;
+}
+
+.rw-donor-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+  transition: transform 140ms var(--zx-ease, ease-out);
+  will-change: transform;
+}
+
+/* 每一行：名次 ＋ 表情 ＋ 昵称/金额与日期 ＋ 右端那颗心。
+   ⚠️ 悬停与键盘聚焦**同一套反馈**（只做 hover 等于键盘用户点不到反馈）。 */
+.rw-donor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, var(--r-card, 10px));
+  transition:
+    background 140ms var(--zx-ease, ease-out),
+    border-color 140ms var(--zx-ease, ease-out),
+    transform 140ms var(--zx-ease, ease-out);
+}
+
+.rw-donor:hover,
+.rw-donor:focus-visible {
+  border-color: var(--zx-warn-line);
+  background: var(--zx-warn-soft);
+  transform: translateX(3px);
+  outline: none;
+}
+
+.rw-rank {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--zx-warn-soft);
+  color: var(--zx-warn-ink);
+  font-size: 0.78em;
+  font-weight: 700;
+}
+
+.rw-donor:hover .rw-rank,
+.rw-donor:focus-visible .rw-rank {
+  background: var(--zx-warn-ink);
+  color: var(--zx-bg);
+}
+
+.rw-face {
+  flex: none;
+  font-size: 1.05em;
+}
+
+/* 昵称与「金额 · 日期」：宽屏一行，窄屏折行 —— 长昵称不许撑破卡片 */
+.rw-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.rw-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rw-meta {
+  color: var(--zx-ink-2);
+  font-size: 0.84em;
+  white-space: nowrap;
+}
+
+/* 品牌图标：与表情同尺寸的小方标（放 `assets/sponsors/` 下） */
+.rw-logo {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+/* 品牌行那句说明：占满整行、缩进到名字下面 —— 挤在名称右边会把整行撑破 */
+.rw-note {
+  flex: 1 1 100%;
+  margin-top: 4px;
+  color: var(--zx-ink-2);
+  font-size: 0.84em;
+  line-height: 1.5;
+}
+
+/* 右端那颗心：悬停才亮，平时不抢注意力 */
+.rw-go {
+  flex: none;
+  color: var(--zx-warn-line);
+  opacity: 0;
+  transition: opacity 140ms var(--zx-ease, ease-out);
+}
+
+.rw-donor:hover .rw-go,
+.rw-donor:focus-visible .rw-go {
+  color: var(--zx-warn);
+  opacity: 1;
+}
+
+/* 空名单：一行虚线提示，⛔ 不许留一块空白舞台 */
+.rw-donor.is-empty {
+  justify-content: center;
+  border-style: dashed;
+  border-color: var(--border, var(--line));
+  color: var(--zx-ink-2);
+  font-size: 0.88em;
+  text-align: center;
+}
+
+/* 窄屏：名字让位给金额与日期（名字自己折行），整行还是一行；横向位移的悬停反馈在窄屏关掉，
+   免得行尾那颗心被挤出可视区 */
+@media (max-width: 720px) {
+  .rw-donor {
+    align-items: flex-start;
+  }
+
+  /* 窄屏里那半句允许折行 —— 它平时是 nowrap，长句会把整行撑出卡片 */
+  .rw-meta {
+    white-space: normal;
+  }
+
+  /* 窄屏没有鼠标悬停 ⇒ 行尾那颗♥只在悬停时亮，这里直接不占位 */
+  .rw-go {
+    display: none;
+  }
+
+  .rw-donor:hover,
+  .rw-donor:focus-visible {
+    transform: none;
+  }
+}
+
+.rw-tip {
+  margin: 10px 0 0;
+  color: var(--zx-ink-2);
+  font-size: 0.86em;
+}
+
+/* ---- 两张收款小码（次要入口，限宽排两小张） ---- */
+.rw-qrs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 10px;
+  max-width: 260px;
+}
+
+.rw-qr-sm {
+  margin: 0;
+  text-align: center;
+}
+
+.rw-qr-sm img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border, var(--line));
+  border-radius: var(--radius-sm, var(--r-card, 10px));
+}
+
+.rw-qr-sm figcaption {
+  margin-top: 6px;
+  font-size: 0.84em;
+  color: var(--zx-ink-2);
+}

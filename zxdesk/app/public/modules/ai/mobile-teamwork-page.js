@@ -5,7 +5,7 @@
  * 「会话对象」（登记进对话模块的会话列表，点开走 `teamwork-thread` 槽），本片段只剩两件
  * @author zx
  * @date   2026-09-15
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/18-ai辅助任务.md、docs/公共/开发方案/11-AI辅助任务-1期.md、core/slots.js
  */
 

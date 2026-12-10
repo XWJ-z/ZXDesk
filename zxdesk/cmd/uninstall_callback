@@ -6,6 +6,32 @@ log_msg() {
   echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE" 2>/dev/null
 }
 
+# 先回收残留进程：pid 文件可能早就丢了（进程被系统重启过 / stop 失败），
+# 它不结束就会继续占端口，并往数据目录里写 —— 无论「保留数据」还是「删除数据」这一步都要做。
+# 判据与 cmd/main 一致：本用户 ＋ 本应用 core 目录 ＋ server.js（⛔ 不按名字全杀）。
+if [ -n "${TRIM_APPDEST:-}" ]; then
+  UNINSTALL_APPDIR="${TRIM_APPDEST}/core"
+  want_uid="$(id -u zxdesk 2>/dev/null || echo '')"
+  for d in /proc/[0-9]*; do
+    pid="${d#/proc/}"
+    [ -r "$d/cmdline" ] || continue
+    cmd="$(tr '\0' ' ' <"$d/cmdline" 2>/dev/null)"
+    case "$cmd" in
+      *server.js*) : ;;
+      *) continue ;;
+    esac
+    cwd="$(readlink -f "$d/cwd" 2>/dev/null)"
+    [ "$cwd" = "$UNINSTALL_APPDIR" ] || continue
+    if [ -n "$want_uid" ]; then
+      uid="$(awk '/^Uid:/{print $2; exit}' "$d/status" 2>/dev/null)"
+      [ "$uid" = "$want_uid" ] || continue
+    fi
+    log_msg "卸载：回收残留进程 $pid"
+    kill "$pid" 2>/dev/null
+  done
+  rm -f "${TRIM_APPDEST}/app.sock" 2>/dev/null
+fi
+
 ACTION="${wizard_data_action:-keep}"
 CONFIRM="${wizard_backup_confirmed:-}"
 

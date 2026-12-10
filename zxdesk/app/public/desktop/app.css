@@ -2724,16 +2724,21 @@ body {
 .grant-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
 }
+/* 授权行：与设置页其它行同一套 —— 透明底 ＋ 细分隔线，⛔ 不再各带一张小卡 */
 .grant-row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--panel);
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+.grant-row:last-child {
+  border-bottom: 0;
 }
 .grant-main {
   min-width: 0;
@@ -3989,6 +3994,7 @@ body {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+
 .sidebar-foot .foot-btn {
   flex: 1 1 0;
   min-width: 0;
@@ -4217,11 +4223,8 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--panel);
-  box-shadow: var(--shadow);
+  /* 清单式：左菜单不再是一张白卡，只是透明列表（层级由选中态竖条表达） */
+  padding: 2px 10px 2px 0;
   /* 右栏比左栏长时，菜单跟着滚出屏幕会让人找不到切换入口。
      ⚠️ `top` 要给「固定住的页头」留位（`--set-head-h`，由 renderSettings() 写进 style）——
      否则吸顶时会被页头压住一截。 */
@@ -4345,37 +4348,12 @@ kbd {
   max-width: 900px;
 }
 
-/* ---------- 设置：右栏栏头（⭐ 设置页质检）----------
-   栏名 ＋ 一句说明，与左菜单选中的那一项**成对**。从前只有模块栏有那句说明、
-   而且写在栏内第一个 `.set-sec-head` 里（与栏名重复一遍）；应用级四栏则一进来就是一张裸卡片。 */
-.set-pane-head {
-  margin: 0 0 18px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.set-pane-head h3 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 16.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.set-pane-head .sph-ico {
-  font-size: 17px;
-}
-.set-pane-head .set-pane-desc {
-  margin: 7px 0 0;
-  max-width: 64ch;
-  color: var(--text-2);
-  font-size: 12.5px;
-  line-height: 1.7;
-}
+/* ---------- 设置：右栏没有栏头 ----------
+   栏名只由左菜单出（选中哪一栏、右栏就是哪一栏），右栏顶部不再重复一遍标题与说明。 */
 
 /* ---------- 设置：模块功能介绍卡----------
    一块 = 一个模块：名称 / 副标题 / 功能行 / 数据行 /（有的话）安全提醒 + 开关。
-   ⭐ 整块就是一个按钮（点介绍文字也能翻开关），所以是 button 而不是 div。
+   ⚠️ 卡本身**不是按键**：左边是介绍、右边才是开关（整块可点会让一屏看着全是按键）。
    ⚠️ 「关掉会怎样」不在这张卡上，也不在别处。 */
 .mod-card {
   display: flex;
@@ -4384,23 +4362,20 @@ kbd {
   width: 100%;
   text-align: left;
   font: inherit;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--panel);
+  padding: 18px 0;
+  /* 与 `.set-row` 同一条：模块开关也是组卡里的一行，不再各自成卡 */
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
   color: var(--text);
-  cursor: pointer;
   flex-shrink: 0;
 }
 .mod-card + .mod-card {
-  margin-top: 10px;
+  margin-top: 0;
 }
-.mod-card:hover {
-  border-color: var(--brand);
-}
-.mod-card:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
+.mod-card:last-of-type {
+  border-bottom: 0;
 }
 /* 已关掉的模块：压暗但不「消失」—— 用户要能一眼看出它存在、只是没开 */
 .mod-card.off {
@@ -4487,20 +4462,38 @@ kbd {
    一行 = 图标 + 主文案（标题 + 说明）+ 右侧值/开关；整行可点，所以是 button 而不是 div。
     ⭐ 设置页质检：`.set-sec` 自己带**分节间距** —— 从前它没有任何样式，于是
    会出现两块**完全贴死**（间距 0）的情况：看起来像同一块内容。 */
+.set-sec {
+  /* 左右内边距 = 卡片内容距卡片边框的距离；上下由里面的内容自己给
+     （行式组靠 `.set-row` 的上下 14px，带 `.panel-card` 的组靠它自己的 14px）。 */
+  padding: 4px 24px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
 .set-sec + .set-sec {
-  margin-top: 22px;
+  /* 组间留白明显大于组内行距（参考图：组与组之间一眼能分开） */
+  margin-top: 28px;
 }
 /* ⚠️⭐ 设置页质检：`.set-sec` 前面若是「进入『XX』」那颗行（`.set-row`），
    两者之间也得有间距 —— 实测它们**贴死**（间距 0），看上去像「前往」那一行属于卡片的一部分。 */
 .set-row + .set-sec {
-  margin-top: 16px;
+  margin-top: 24px;
 }
+/* 组标题：卡片**外**的小号灰字（参考图「阅读 / 同步与下载 / 存储」那一行）。
+   ⚠️ 它在 DOM 里是 `.set-sec` 的**兄弟**而不是子元素 —— 放卡里就会被卡的白底包成一颗胶囊。 */
 .set-sec-head {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-2);
-  letter-spacing: 0.04em;
-  margin: 0 2px 8px;
+  margin: 24px 2px 8px;
+}
+.set-sec-head:first-child {
+  margin-top: 0;
+}
+/* 标题紧跟着自己的卡：两者之间不再另加间距（距离由标题的 margin-bottom 给） */
+.set-sec-head + .set-sec {
+  margin-top: 0;
 }
 /* 模块那一栏顶上那句「一句话介绍」——
     ⚠️⭐ 设置页质检：那句介绍搬去了**栏头**（`.set-pane-head .set-pane-desc`），本类只剩历史样式，
@@ -4511,6 +4504,9 @@ kbd {
   line-height: 1.7;
   color: var(--text-2);
 }
+/* 一行 = 组卡里的一行：透明底、行间只有 1px 细线、最后一行不画线。
+   ⚠️ 行本身**不是按键**：左边是内容、右边才是动作键或开关。
+      整行做成按钮会让一屏看着全是按键，点说明文字也容易误触。 */
 .set-row {
   display: flex;
   align-items: center;
@@ -4518,26 +4514,33 @@ kbd {
   width: 100%;
   text-align: left;
   font: inherit;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--panel);
+  padding: 18px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
   color: var(--text);
-  cursor: pointer;
   /* ⚠️ 纵向排列的行不写 flex-shrink 会被压扁（见项目记忆的 CSS 坑记录） */
   flex-shrink: 0;
 }
 .set-row + .set-row {
-  margin-top: 8px;
+  margin-top: 0;
+}
+.set-row:last-of-type {
+  border-bottom: 0;
+}
+/* 危险组是「行 + 说明」两段：行不是最后一个 div，`:last-of-type` 会落到说明上 */
+.set-sec--danger > .set-row:nth-last-child(2) {
+  border-bottom: 0;
 }
 /* ⭐ 设置页质检：「进入『XX』」那颗行 —— 它只是**去那一屏**，不是设置项，
    所以压低一档（单行、次要底色、右边给一个 ›），让开关卡成为这一栏的主内容。
     ⭐⭐ 第四轮：图标撤掉之后这一行只剩一行字 ⇒ 高度从 44 掉到 40；
    补一条 `min-height: 44px` 把可点区还回去（与左菜单、开关行同一档）。 */
 .set-row-go {
+  /* 同样是「左内容 / 右边一颗『前往』」——行本身不可点 */
   min-height: 44px;
-  padding: 9px 12px;
-  background: var(--panel-2);
+  padding: 14px 0;
 }
 .set-row-go .set-ico {
   width: 24px;
@@ -4548,17 +4551,6 @@ kbd {
 .set-row-go .set-main b {
   font-size: 13px;
   font-weight: 600;
-}
-.set-row-go .set-val {
-  color: var(--brand);
-  font-weight: 600;
-}
-.set-row:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
-}
-.set-row:hover {
-  border-color: var(--brand);
 }
 .set-ico {
   flex: none;
@@ -4591,38 +4583,14 @@ kbd {
   color: var(--text-2);
   font-size: 12.5px;
 }
-/* 开关外观（纯展示，真正的状态在 .set-switch.on 上；点击由整行负责） */
-.set-switch {
-  flex: none;
-  width: 42px;
-  height: 24px;
-  border-radius: 999px;
-  background: var(--border);
-  position: relative;
-  transition: background 0.16s ease;
-}
-.set-switch i {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
-  transition: transform 0.16s ease;
-}
-.set-switch.on {
-  background: var(--brand);
-}
-.set-switch.on i {
-  transform: translateX(18px);
-}
+/* 开关外观：渐变弹性开关（`ui/bounce-switch.css`，见那里的来源与改动说明）。
+   形态有两种：一种纯展示、点击由整卡负责；一种（成员管理那行）自己就是按键。 */
 .set-note,
 .set-foot {
-  margin: 8px 2px 0;
+  /* 组卡下方的说明：只留真风险，字号比行名小一档 */
+  margin: 6px 2px 0;
   color: var(--text-2);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.6;
 }
 .set-foot {
@@ -4632,21 +4600,81 @@ kbd {
 
 /* ---------- 设置 · 危险行、警示说明 ----------
    「恢复整体备份」会清空所有人的数据，外观上必须一眼可辨：整行描红、图标底色也换掉。 */
-.set-row.danger:hover {
-  border-color: var(--danger, #dc2626);
-}
 .set-row.danger .set-ico {
   background: color-mix(in srgb, var(--danger, #dc2626) 14%, transparent);
   background: rgba(220, 38, 38, 0.12); /* color-mix 的降级层，旧内核走这条 */
 }
-.set-row.danger .set-val {
-  color: var(--danger, #dc2626);
+.set-row.danger .zx-gloss {
+  /* 浅红底药丸：一眼看出「这一颗会动数据」（参考图 2 的「清除 1.2 GB」） */
+  padding: 5px 14px;
+  border: 1px solid #f2d5da;
+  border-radius: 999px;
+  background: var(--zx-danger-soft, #fff1f2);
+  color: #9f1239;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.set-row.danger .zx-gloss:hover {
+  background: #fbe3e6;
 }
 .set-note.warn {
+  /* 卡里的警示只用一条红竖线（不再压一层红底 —— 那是「卡片套卡片」） */
   border-left: 3px solid var(--danger, #dc2626);
-  padding: 8px 10px;
-  border-radius: 0 8px 8px 0;
-  background: rgba(220, 38, 38, 0.07);
+  padding: 2px 0 2px 10px;
+  background: transparent;
+}
+
+/* ---------- 设置 · 危险操作组 ----------
+   与普通组同款卡片，只有组标题换成危险色；动作本身是行右侧的浅红药丸。 */
+.set-sec--danger > .set-sec-head {
+  color: var(--zx-danger-ink, #9f1239);
+}
+
+/* ---------- 设置 · 表单（标签在上、输入全宽、错误在下） ----------
+   参考「创建账号」那张图：标签小一号、输入占满一整行、错误紧贴输入框下方。 */
+.set-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.set-field:last-of-type {
+  border-bottom: 0;
+}
+.set-field-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.set-field input,
+.set-field select,
+.set-field textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.set-field input:focus-visible,
+.set-field select:focus-visible,
+.set-field textarea:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+.set-field-error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--danger, #dc2626);
+}
+.set-field-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-2);
 }
 
 /* ---------- 导入 / 恢复弹窗（备份与恢复） ---------- */
@@ -4708,12 +4736,32 @@ kbd {
 
 /* ---------- 我的账号 / 成员管理 ---------- */
 .panel-card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  margin-bottom: 14px;
-  box-shadow: var(--shadow);
+  /* 插槽容器 / 数据面板：只做排版，不再自己画一层卡（外层 `.set-sec` 才是卡）。
+     上下内边距是**卡片里的留白** —— 它贴着 `.set-sec` 的边框，内容直接顶到边框上会显得很挤。 */
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 20px 0;
+  margin-bottom: 0;
+  box-shadow: none;
+}
+/* 模块插槽里的入口行（记账那四条等）：与设置页的行同一套 —— 透明底 + 细线，
+   ⛔ 不再各带一张卡（否则设置页里又是一片白色小方块）。 */
+[data-slot-pane] .lg-setlist {
+  margin: 0;
+  padding: 0;
+}
+[data-slot-pane] .lg-setitem {
+  /* 与 `.set-row` 同一档行高（卡片里的行都要有同样的呼吸位） */
+  padding: 18px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--border);
+}
+[data-slot-pane] .lg-setitem:last-child {
+  border-bottom: 0;
 }
 /*******************************************************************************
  * 【视图 · 成员管理与数据位置】
@@ -4736,7 +4784,8 @@ kbd {
 /* 数据位置（仅管理员）：路径一行 + 复制按钮 */
 .path-row {
   display: flex;
-  align-items: center;
+  /* stretch：右侧那颗键跟着左侧目录框一起长高，两者等高 */
+  align-items: stretch;
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -4754,6 +4803,18 @@ kbd {
   overflow-wrap: anywhere;
   user-select: all;
 }
+/* 徽标只是一颗小药丸，别跟着行高一起拉长 */
+.path-row .loc-badge {
+  align-self: center;
+}
+/* 复制键：高度由 stretch 与目录框对齐，纵向 padding 归零；圆角与目录框同一档 */
+.path-row .zx-gloss {
+  flex: none;
+  align-self: stretch;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-radius: 8px;
+}
 .path-row .btn {
   flex: none;
 }
@@ -4768,13 +4829,21 @@ kbd {
   line-height: 1.6;
 }
 /* ---------- 版本数据 · 各端最新版本 ---------- */
-.ver-head {
+/* 卡片头：块名 ＋（可选的）右侧动作。一栏里几件事各占一张卡时，块名写在卡里的第一行
+   （栏名已经由左菜单出，卡里再重复一遍就重了）。 */
+.card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin: 0 0 12px;
   font-size: 14px;
+  font-weight: 700;
+}
+.card-head .card-head-note {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-2);
 }
 .ver-note {
   margin-top: 10px;
@@ -4855,7 +4924,7 @@ kbd {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 4px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--border);
 }
 .member-row:last-child {
@@ -5884,10 +5953,13 @@ label.tt-field > select {
 
 /* ---------- 作息设置：上下两块 —— ① 时段块 ② 逐节时间 ---------- */
 .tt-set-sec {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
-  margin-bottom: 10px;
+  /* 模块面板嵌在设置页的组卡里：⛔ 不再自己画一层卡（卡中卡是上一版「排版乱」的来源） */
+  padding: 10px 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--border);
+}
+.tt-set-sec:last-of-type {
+  border-bottom: 0;
 }
 .tt-set-head {
   display: flex;
@@ -13022,10 +13094,6 @@ button.cal-row:hover {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  cursor: pointer;
-}
-.lg-setitem:hover {
-  border-color: var(--brand);
 }
 .lg-setitem-main {
   flex: 1 1 auto;
@@ -13042,13 +13110,6 @@ button.cal-row:hover {
   font-style: normal;
   font-size: 12px;
   line-height: 1.6;
-  color: var(--text-3);
-}
-/* 那颗 `›` 是"这里能点进去"的唯一提示 */
-.lg-setitem-go {
-  flex: none;
-  font-size: 18px;
-  line-height: 1;
   color: var(--text-3);
 }
 /* 子页那颗「‹ 设置」（回首页）—— 它不是"确认"，所以⛔ 不占弹窗主按钮 */
@@ -14673,7 +14734,8 @@ button.cal-row:hover {
   padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--panel-2);
+  /* 白底（不填灰）：卡里再垫一块灰面，看着就是「卡片套卡片」 */
+  background: transparent;
   font-size: 12.5px;
   color: var(--text-2);
   text-overflow: ellipsis;
@@ -14692,7 +14754,7 @@ button.cal-row:hover {
   padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--panel-2);
+  background: transparent;
   color: var(--text);
   font: inherit;
   font-size: 12.5px;
@@ -14717,7 +14779,7 @@ button.cal-row:hover {
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--panel-2);
+  background: transparent;
   color: var(--text-2);
   font-size: 12px;
   line-height: 1.65;
@@ -16530,29 +16592,24 @@ button.cal-row:hover {
 .mod-subs {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0;
   margin-top: 8px;
 }
+/* 子开关行：左边名称与状态、右边那颗开关自己可点 */
 .mod-subrow {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--panel-2);
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
   color: var(--text);
-  cursor: pointer;
 }
-.mod-subrow:hover {
-  border-color: var(--brand);
-}
-/* ⭐ 设置页质检：这几行也是「点了就生效」的开关，键盘走上去要有焦点环
-   （与 `.set-row` / `.mod-card` / `.set-nav-item` 同一条规矩） */
-.mod-subrow:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 2px;
+.mod-subrow:last-child {
+  border-bottom: 0;
 }
 .mod-subname {
   flex: 1;
@@ -16769,33 +16826,40 @@ button.cal-row:hover {
 }
 
 .loc-db-table {
+  /* 固定列宽：自动布局会按每行内容各算一次 ⇒ 同一列在每行落在不同位置 */
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   margin: 6px 0 4px;
   font-size: 12px;
 }
 
 .loc-db-table td {
-  padding: 5px 8px 5px 0;
+  /* 一律左对齐（数字列右对齐会让后面那列起点每行都不一样） */
+  padding: 6px 12px 6px 0;
+  text-align: left;
   border-bottom: 1px solid rgba(31, 36, 48, 0.06);
   vertical-align: top;
 }
 
 .loc-db-name {
+  /* 百分比列宽：卡片宽窄变化时三列仍然各在各的竖线上 */
+  width: 11%;
   white-space: nowrap;
   color: var(--zx-ink);
   font-weight: 600;
 }
 
 .loc-db-file {
+  width: 16%;
   white-space: nowrap;
   color: var(--zx-ink-2);
 }
 
 .loc-db-size {
+  width: 11%;
   white-space: nowrap;
   color: var(--zx-ink);
-  text-align: right;
 }
 
 .loc-db-role {

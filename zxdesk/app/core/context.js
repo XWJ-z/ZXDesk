@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-12
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/01-架构总览.md
  */
 'use strict';
@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { Store, dbStatusOf } = require('./storage.js');
 const { hashPassword, hashUsable, loadOrCreateSecret } = require('./auth.js');
+const compat = require('./compat/index.js');
 
 ('use strict');
 
@@ -112,6 +113,16 @@ const DEFAULT_DIR = resolveDataDir();
 //    这里不再有位置索引、没有「自定义位置」、没有恢复态 —— 也就不存在"位置对不上"这一类问题。
 //    ⚠️ 打不开就退出（见下面 `openStore` 那段），⛔ 绝不在原地建一个空库：那会让用户看到"数据全没了"。
 const dataDir = DEFAULT_DIR;
+
+// 老结构 → 新结构（协作附件 / 聊天图片 / AI 记录 / 自动备份收纳进子目录）。
+// 必须排在打开 Store **之前**：本次启动新写的备份才会直接落进 `db-bak/`。
+// 新装时只扫一遍根目录、什么都不搬；失败只告警，`core/paths.js` 会回退到老位置。
+try {
+  fs.mkdirSync(dataDir, { recursive: true });
+  compat.runAll(dataDir, logLine);
+} catch (e) {
+  logLine('warn', `数据目录整理未完成：${(e && e.message) || e} —— 沿用老位置，功能不受影响`);
+}
 
 /**
  * 功能：建目录并打开数据层。

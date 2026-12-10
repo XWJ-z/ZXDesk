@@ -5,7 +5,7 @@
  * 外加两条**读写执行器共用**的基础件：日期 / 时刻换算（`dayStr` / `shiftDay` / `weekdayCn` /
  * @author zx
  * @date   2026-09-18
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/18-ai辅助任务.md、docs/公共/开发方案/16-AI辅助任务-3期-AI工具调用与授权.md
  */
 

@@ -5,7 +5,7 @@
  * 个人偏好 `hide_timetable` / `hide_bookmarks` / `hide_hardware` / `hide_ai`）与 `settings`（全局设置的 key-value），并给出它们的建表 DDL、重建顺序、归一化规则、
  * @author zx
  * @date   2026-09-10
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 

@@ -5,7 +5,7 @@
  * 两个视图的界面与数据全归各自的那个真模块（`bookmarks` / `vault`）—— 它自己
  * @author zx
  * @date   2026-09-29
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/25-网址与密码.md、docs/公共/开发方案/27-网址与密码合并屏.md
  */
 module.exports = {

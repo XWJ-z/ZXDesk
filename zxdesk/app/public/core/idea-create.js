@@ -5,7 +5,7 @@
  * 不再各自拼一份 `api('POST', '/api/idea', …)`。
  * @author zx
  * @date   2026-09-28
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/19-灵感库.md（界面上叫「随手记」）、docs/公共/架构文档/18-ai辅助任务.md
  */
 

@@ -47,6 +47,73 @@ log_msg() {
   echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" >> "$LOG_FILE"
 }
 
+# ---- 本应用残留进程（pid 文件丢了也能找回来）----
+# 为什么要这一套：应用被 OOM 杀、升级时 stop 没走完、或 pid 文件被清掉之后，进程还在监听。
+# 那时 `status_app` 判「没在跑」⇒ 又起一份 ⇒ 新进程抢不到 8990 只能顺延，
+# 飞牛入口与局域网上看到的其实是两份不同的实例（表现就是「端口被占用 / 桌面打不开」）。
+own_uid="$(id -u 2>/dev/null || echo '')"
+
+# 功能：这个 pid 是不是「本用户 + 本应用目录里的 server.js」。
+# ⛔ 只认这三样（用户 / 目录 / 入口名）：同机器上还有别的 node 应用，按名字全杀是事故。
+is_our_server() {
+  local pid="$1" cmd uid cwd
+  [ -n "$pid" ] && [ -r "/proc/$pid/cmdline" ] || return 1
+  cmd="$(tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null)"
+  case "$cmd" in
+    *server.js*) : ;;
+    *) return 1 ;;
+  esac
+  uid="$(awk '/^Uid:/{print $2; exit}' "/proc/$pid/status" 2>/dev/null)"
+  [ -n "$own_uid" ] && [ "$uid" = "$own_uid" ] || return 1
+  cwd="$(readlink -f "/proc/$pid/cwd" 2>/dev/null)"
+  [ "$cwd" = "$APP_DIR" ] || return 1
+  return 0
+}
+
+# 功能：列出所有残留进程 pid（一行一个）；/proc 读不到时返回空（降级为只看 pid 文件）。
+own_server_pids() {
+  local d pid
+  for d in /proc/[0-9]*; do
+    pid="${d#/proc/}"
+    is_our_server "$pid" && printf '%s\n' "$pid"
+  done
+  return 0
+}
+
+# 功能：结束残留进程（先 TERM，等 2 秒，还在就 -9）。
+reclaim_stale() {
+  local pids pid alive waited
+  pids="$(own_server_pids)"
+  [ -n "$pids" ] || return 0
+  log_msg "发现本应用的残留进程（pid 文件已失效）：$(echo $pids | tr '\n' ' ')"
+  for pid in $pids; do
+    kill "$pid" 2>/dev/null
+  done
+  waited=0
+  while [ "$waited" -lt 10 ]; do
+    alive=0
+    for pid in $pids; do
+      kill -0 "$pid" 2>/dev/null && alive=1
+    done
+    [ "$alive" -eq 0 ] && break
+    sleep 0.2
+    waited=$((waited + 1))
+  done
+  for pid in $pids; do
+    if kill -0 "$pid" 2>/dev/null; then
+      log_msg "残留进程 $pid 未在 2 秒内退出，强制结束（-9）"
+      kill -9 "$pid" 2>/dev/null
+    fi
+  done
+  return 0
+}
+
+# 功能：端口有没有人在听（bash 内置 /dev/tcp，不依赖 ss / netstat —— 容器里未必有）。
+port_in_use() {
+  (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null || return 1
+  return 0
+}
+
 status_app() {
   if [ -f "$PID_FILE" ]; then
     local pid
@@ -56,6 +123,14 @@ status_app() {
     fi
     rm -f "$PID_FILE"
   fi
+  # pid 文件没了、进程还在 ⇒ 认回来并补写 pid 文件（⛔ 不能当它没跑，否则会起第二份）
+  local alive
+  alive="$(own_server_pids | head -n 1)"
+  if [ -n "$alive" ]; then
+    printf '%s\n' "$alive" >"$PID_FILE" 2>/dev/null
+    log_msg "pid 文件丢失，按进程列表认回 $alive"
+    return 0
+  fi
   return 1
 }
 
@@ -64,6 +139,8 @@ start_app() {
     log_msg "ZXDesk 已在运行"
     return 0
   fi
+  # 走到这里说明「pid 文件指向的进程不在」；但可能还有 pid 文件之外的本应用进程在监听
+  reclaim_stale
   # 确保应用 home 目录存在（飞牛 package 用户无真实 home，写文件会 EACCES）
   HOME_DIR="${TRIM_PKGHOME:-${TRIM_APPHOME:-${TRIM_PKGVAR}/home}}"
   mkdir -p "$HOME_DIR" 2>/dev/null
@@ -94,6 +171,11 @@ start_app() {
     fi
   fi
   [ -d "$APP_DIR" ] || { log_msg "错误：APPDEST/core 不存在"; return 1; }
+  # 8990 被别的进程占着：本应用照常起（会顺延），但要把「换成哪个端口、哪条入口不受影响」写清楚 ——
+  # 否则用户看到的是「应用起来了，局域网打开却是别人的页面」。
+  if port_in_use "$ZXDESK_PORT"; then
+    log_msg "提示：端口 $ZXDESK_PORT 已被其它进程占用（不是本应用）—— 本次监听会顺延；飞牛桌面入口走网关 Socket，不受影响；局域网直连请用日志里报出的实际端口"
+  fi
   # 上一次没停干净会留下 Socket 文件，直接 listen 会 EADDRINUSE（server.js 里也会先删一次，
   # 这里是第二道保险：真机上「文件在、没人听」的表现是桌面图标点了没反应）
   [ -n "$SOCKET_PATH" ] && rm -f "$SOCKET_PATH" 2>/dev/null
@@ -131,6 +213,20 @@ stop_app() {
       fi
     fi
     rm -f "$PID_FILE"
+  fi
+  # pid 文件之外的本应用进程（pid 文件丢过、或被清掉过）也要收掉，⛔ 否则它占着 8990 到下次重启
+  local strays stray_pid
+  strays="$(own_server_pids)"
+  if [ -n "$strays" ]; then
+    log_msg "pid 文件之外还有本应用的进程：$(echo $strays | tr '\n' ' ')，一并结束"
+    for stray_pid in $strays; do kill "$stray_pid" 2>/dev/null; done
+    sleep 1
+    for stray_pid in $strays; do
+      if kill -0 "$stray_pid" 2>/dev/null; then
+        log_msg "进程 $stray_pid 未退出，强制结束（-9）"
+        kill -9 "$stray_pid" 2>/dev/null
+      fi
+    done
   fi
   # 表现就是「应用明明起来了，桌面图标却打不开」—— 与「文件在、没人听」同一种难查。
   if [ -n "$SOCKET_PATH" ] && [ -e "$SOCKET_PATH" ]; then

@@ -6,7 +6,7 @@
  * `PUT /api/grants` 改用途备注、`DELETE /api/grants?path=…` 从清单里移除。
  * @author zx
  * @date   2026-11-09
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/29-加密信息.md、docs/公共/开发方案/2026-11-09-0.9.8-第11轮修改-回单.md
  */
 

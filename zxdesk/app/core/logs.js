@@ -5,12 +5,13 @@
  * `app.log`       —— 应用日志。⚠️ 它**不是本模块写的**：`cmd/main` 把进程 stdout
  * @author zx
  * @date   2026-09-28
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/01-架构总览.md、docs/公共/架构文档/18-ai辅助任务.md
  */
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { layoutOf } = require('./paths.js');
 
 /** 应用日志的文件名（由 `cmd/main` 的 stdout 重定向产出，本模块只读） @type {string} */
 const APP_LOG = 'app.log';
@@ -28,18 +29,16 @@ const TAIL_LINES_MAX = 1000;
 const TAIL_LINES_DEFAULT = 200;
 
 /**
- * 功能：算出**日志目录** —— 就是数据目录（`app.log` 也住在那里，见文件头）。
+ * 功能：算出**日志目录** —— 新结构是 `<数据目录>/logs/`，老结构的日志摊在数据目录根。
  *
- * 说明：⭐ 判据取 `store.info().dbFile` 的所在目录 —— 这样**测试里会自动落到临时目录**
- * （每个用例 `new Store(tmpDir)`），绝不会写进真实数据目录去。
- * 拿不到时兜底 `TRIM_PKGVAR`（`cmd/main` 把 stdout 重定向成 `${TRIM_PKGVAR}/app.log`，
+ * 说明：⭐ 判据取 `store.dataDir` 的布局（`core/paths.js`）—— 测试里 `new Store(tmpDir)`
+ * 会自动落到临时目录。拿不到时兜底 `TRIM_PKGVAR`（`cmd/main` 把 stdout 重定向成那里的 `app.log`）。
  */
 function dirOfStore(store) {
   if (typeof store._logDir === 'string') return store._logDir;
   let dir = '';
   try {
-    const f = store.info().dbFile || '';
-    if (f) dir = path.dirname(f);
+    if (store.dataDir) dir = layoutOf(store.dataDir).logsDir;
   } catch (_e) {
     dir = '';
   }
@@ -95,6 +94,8 @@ function appendLine(dir, name, line) {
   const p = logPath(dir, name);
   if (!p) return;
   try {
+    // 日志目录（新结构 `logs/`）可能还没建过 —— 这里补建，不靠别处顺手 mkdir
+    fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.appendFileSync(p, String(line).replace(/[\r\n]+/g, ' ') + '\n', 'utf8');
   } catch (_e) {
     /* 见上：日志写不进去不是把主流程带崩的理由 */

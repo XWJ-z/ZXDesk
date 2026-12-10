@@ -5,7 +5,7 @@
  *
  * @author zx
  * @date   2026-11-10
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/07-前端-电脑版与手机版.md
  */
 import { esc, formatBytes } from './dom.js';
@@ -16,13 +16,16 @@ export const LOC_TEXT = {
   // 应用内不提供"改数据位置"：这句话是唯一出处（两端同源，`desktop/views/settings.js` 与
   // `mobile/views/more.js` 都只引用它，⛔ 不各写一份）。
   // 口径是「安装时定死、之后只能卸载重装」：不给"去应用设置里改"这条路 ——
+  // ⚠️ `MOVE_SHORT` 是电脑端摆在页面上的那句（全文收进悬停气泡），手机端用 `MOVE_DISABLED` 整段。
+  MOVE_SHORT: '数据位置在安装时已经确定，之后不能修改。',
   MOVE_DISABLED:
     '数据位置在安装时已经确定，之后不能修改。要换到别的存储空间，只能卸载本应用（卸载时选「保留数据」），' +
     '重新安装到目标存储空间，再把原位置的 zxdesk 文件夹内容拷过去。',
   COPY: '复制路径',
   TOTAL: '合计',
-  LEAD: '备份、迁移、换机器时，请保存好下列 3 个数据库。',
-  WAL: '目录里出现 zxdesk.db-wal / zxdesk.db-shm 是正常的（数据库运行时的临时文件）。不要在应用运行时手工复制或删掉它们 —— 备份请用「整体备份」；换存储位置只能卸载重装（见上面那句）。',
+  // ⚠️ 同上：`WAL_SHORT` 是电脑端那一句，`WAL` 是收进气泡的全文（手机端用全文）。
+  WAL_SHORT: '数据库目录中 zxdesk.db-wal / zxdesk.db-shm 请不要删除或移动',
+  WAL: 'zxdesk.db-wal / zxdesk.db-shm 为数据库运行时的临时文件：不要在应用运行时手工复制或删掉它们；备份请用「整体备份」；换存储位置只能卸载重装，在安装中设置路径',
 };
 
 /**

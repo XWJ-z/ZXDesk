@@ -5,7 +5,7 @@
  * `ruleOn()` 取某天命中的规则，`resolveDay()` 给出这一天是停课、还是按另一天的课表上。
  * @author zx
  * @date   2026-09-16
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/06-课表.md
  */
 

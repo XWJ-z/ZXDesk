@@ -5,7 +5,7 @@
  * `SCHEMA`（转自 `store/schema/index.js`）提供 DDL / 索引 / 迁移片段 / 改名映射 / 级联清单；
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 

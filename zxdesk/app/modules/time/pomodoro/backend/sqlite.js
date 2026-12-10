@@ -6,7 +6,7 @@
  * 「同名同参」由 `store/backend/index.js` 的 `assertOpsContract()` 在**加载时**比对，
  * @author zx
  * @date   2026-09-18
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/21-番茄钟.md、docs/公共/架构文档/02-存储层与数据模型.md
  */
 

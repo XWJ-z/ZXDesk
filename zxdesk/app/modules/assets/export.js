@@ -6,7 +6,7 @@
  * 通过 `modules/registry.js` 的 `exportFragments()` 把各模块的片段合并成一份备份 ——
  * @author zx
  * @date   2026-10-02
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/26-个人资产管理.md、03-数据安全.md
  */
 

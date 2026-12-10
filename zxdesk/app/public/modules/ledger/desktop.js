@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-09-20
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/23-记账.md、docs/公共/开发方案/20-记账1期-资产管家.md
  */
 
@@ -2380,9 +2380,10 @@ function defOptions(sel, allowEmpty) {
 function setHomeHtml(plain) {
   const items = SET_PAGES.map(
     (p) =>
-      `<button class="lg-setitem" type="button" data-lg="setgo" data-page="${p.key}">` +
+      `<div class="lg-setitem">` +
       `<span class="lg-setitem-main"><b>${esc(p.name)}</b><i>${esc(p.desc)}</i></span>` +
-      '<span class="lg-setitem-go" aria-hidden="true">›</span></button>',
+      `<button class="zx-gloss zx-gloss--sm" type="button" data-lg="setgo" data-page="${p.key}">打开</button>` +
+      '</div>',
   ).join('');
   // `plain` = **设置页那一栏**要的那一份 —— 那一栏自己已经有标题（`settingsPane.label`）
   // ⇒ ⛔ 不重复画「记账设置」那句小标题。弹窗里那一份照旧带标题。

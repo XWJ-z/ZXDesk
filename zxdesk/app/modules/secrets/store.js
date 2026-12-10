@@ -5,12 +5,13 @@
  * `listSecretItems()`（列表，**只回标题**）、`getSecretItem()`（单条，含正文）、
  * @author zx
  * @date   2026-11-07
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/29-加密信息.md、16-密码库.md、docs/公共/开发方案/42-加密信息.md
  */
 const fs = require('node:fs');
 const path = require('node:path');
 const { nowStamp, notFoundErr, badRequest } = require('../../core/store/helpers.js');
+const { moduleFilesRoot } = require('../../core/paths.js');
 const trimApi = require('../../core/trim-api.js');
 const { normPath, isGranted } = require('../../core/grant-path.js');
 const blob = require('./lib/blob.js');
@@ -489,18 +490,17 @@ module.exports = {
   // 这一整段的共同前提：**文件本体不在库里**，库只留元信息；磁盘上是分块 AEAD 的密文文件
 
   /**
-   * 功能：算本模块的**默认附件根** —— `<数据目录>/<库>/<模块名>`（主库时没有中间那层）。
+   * 功能：算本模块的**默认附件根** —— `<数据目录>/files/[<库>/]<模块名>`（主库时没有中间那层）。
    *
    * 「库在哪、默认文件在哪」永远同一个答案；转正时删掉 `module.json` 的 `database` 那一行，
-   * 默认根自动变成 `<数据目录>/secrets/`（数据由迁移工具搬）。
+   * 默认根自动变成 `<数据目录>/files/secrets/`（数据由迁移工具搬）。
    * 判据问的是 `_dbFor()`（`SCHEMA.dbOf()` 的门面），而不是自己读 module.json ——
    */
   filesRoot(moduleName) {
     const name = String(moduleName || 'secrets');
     // 「本模块第一张表」= 归属那条链的起点；它的库就是整个模块的库
     const db = this._dbFor('secrets_items');
-    const base = db === 'main' ? this.dataDir : path.join(this.dataDir, db);
-    return path.join(base, name);
+    return moduleFilesRoot(this.dataDir, db, name);
   },
 
   /**
@@ -1431,7 +1431,7 @@ module.exports = {
     const none = () =>
       Object.assign(
         new Error(
-          '请前往飞牛 App 或网页端的 ZXDesk 工作台中进行授权目录（授权后回来点「刷新」）',
+          '请前往飞牛 App 或网页端的 zx一站式数据管家进行授权目录（授权后回来点「刷新」）',
         ),
         { code: 'ROOT_NOT_AUTHORIZED', status: 409 },
       );

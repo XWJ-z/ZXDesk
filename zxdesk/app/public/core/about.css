@@ -18,6 +18,8 @@
 .about {
   color: var(--zx-ink);
   line-height: 1.65;
+  /* 整屏下别让正文一路拉到 1600px：一行太宽反而难读（两栏加起来 ~1000 就到头） */
+  max-width: 1080px;
 }
 
 /* ---- 开头那段「这是什么」---- */
@@ -46,6 +48,8 @@
   padding: 0;
   list-style: none;
 }
+
+/* 各平台住左栏（助力码卡下方）⇒ 顺着一列排，宽度就是左栏那 320。 */
 
 /* ⚠️⚠️ 状态（绿字「已上线 / 可用」）**必须钉在卡片右端**，不能跟在名称屁股后面。
    为什么：每个 `<li>` 是一个**独立网格**，列宽只按自己那一行的内容算 ——
@@ -180,4 +184,132 @@
 .about-qr-wide {
   max-width: 224px;
   margin: 0 auto 4px;
+}
+
+/* ---- 关于页版式：应用信息头 ＋ 两栏（左赞赏卡、右名单与各端入口） ---- */
+.ab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border, var(--line));
+  border-radius: var(--radius-sm, var(--r-card, 12px));
+  background: var(--panel-2, var(--surface-2, transparent));
+}
+
+.ab-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.95em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ab-id {
+  min-width: 0;
+}
+
+.ab-name {
+  margin: 0;
+  font-size: 1.05em;
+  font-weight: 600;
+}
+
+.ab-slogan {
+  margin: 2px 0 0;
+  color: var(--zx-ink-2);
+  font-size: 0.88em;
+}
+
+/* ⚠️ `flex: none`：不加时三枚徽章会被名称区挤成「一枚一行」（竖着排成三行，很土）；
+   加它之后名称区让位、徽章始终横排（宽屏够用时）。窄屏（手机抽屉）仍可换行，多行也无妨。 */
+.ab-badges {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-badges li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--zx-ok-soft);
+  color: var(--zx-ok-ink);
+  font-size: 0.78em;
+  white-space: nowrap;
+}
+
+/* 开发者致歉与维护说明：信息头下面一条通栏提示，进屏第一眼就该看到 */
+.ab-notice {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--zx-warn-line);
+  border-radius: var(--radius-sm, var(--r-card, 12px));
+  background: var(--zx-warn-soft);
+}
+
+.ab-notice h4 {
+  margin: 0 0 6px;
+  font-size: 0.95em;
+  font-weight: 600;
+  color: var(--zx-warn-ink);
+}
+
+.ab-notice p {
+  margin: 0;
+  color: var(--zx-ink-2);
+  font-size: 0.9em;
+  line-height: 1.7;
+}
+
+/* 两栏：左助力卡钉住 320px、右栏吃满剩余；窄屏（手机 / 很窄的窗口）收成一栏，
+   ⛔ 别写死两列 —— 手机里两栏会把助力码压成一条缝 */
+.ab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .ab-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ⚠️⚠️ 手机端必须给名称与徽章各自一整行：徽章是 `flex: none`（宽屏横排用），
+     320 宽里它会把名称区压到只剩十几像素 —— 表现是「一个汉字一行」（真机截图）。
+     `54px` = logo 42 ＋ gap 12，名称正好吃满 logo 右边那一行。 */
+  .ab-id {
+    flex: 1 1 calc(100% - 54px);
+  }
+
+  .ab-badges {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+}
+
+.ab-left,
+.ab-main {
+  min-width: 0;
+}
+
+/* 左栏里的各平台：320 宽只够一列，卡片与说明都收一档 —— 否则左栏会被它拉得比右栏长一截 */
+.ab-left .about-plats li {
+  padding: 8px 10px;
+}
+
+.ab-left .about-plats .about-pnote {
+  font-size: 0.84em;
 }

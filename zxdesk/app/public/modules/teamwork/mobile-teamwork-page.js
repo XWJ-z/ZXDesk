@@ -5,7 +5,7 @@
  * ① **登记器**：把「已加进协作的项目」登记进对话列表页的「协作项目」组 ——
  * @author zx
  * @date   2026-10-04
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/开发方案/32-团队协作.md §丁 · §丙-2、core/slots.js、modules/teamwork/mobile-teamwork-board.js
  */
 

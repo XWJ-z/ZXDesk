@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-12
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/03-数据安全.md、07-前端-电脑版与手机版.md、docs/公共/开发方案/08-设置页交互改版.md
  */
 
@@ -16,7 +16,7 @@ import { api, BASE } from '../../core/api.js';
 import { isBackupZip, orgCounts, readZipManifest } from '../../core/backup.js';
 import { $, copyText, esc, formatBytes } from '../../core/dom.js';
 // ⭐ 数据位置那一块：文案与排版与手机端**同源**（`core/data-location.js`），⛔ 别各写一份
-import { LOC_TEXT, dbRowsHtml, walNoteHtml } from '../../core/data-location.js';
+import { LOC_TEXT, dbRowsHtml } from '../../core/data-location.js';
 import { moduleItems } from '../../core/modules.js';
 // ⭐ 0.8.51：切栏（三级）那一枚淡入 —— 判据只住 `core/transition.js`。
 import { swapIn } from '../../core/transition.js';
@@ -55,18 +55,22 @@ const PANES = [
     label: '版本数据',
     adminOnly: false,
     desc: '应用版本、数据存放在哪。',
+    // `kw` 只服务页头那个搜索框：界面上不显示，给「搜设置项」补几个更常被敲的词。
+    kw: ['版本号', '检查更新', '数据目录', '数据库', '存储后端', '读写方式'],
   },
   {
     id: 'admin',
     label: '管理员设置',
     adminOnly: true,
     desc: '成员、整体备份与日志。',
+    kw: ['成员账号', '添加成员', '自主注册', '整体备份', '恢复备份', '日志', '复制路径', '危险操作'],
   },
   {
     id: 'account',
     label: '账号设置',
     adminOnly: false,
     desc: '你的资料、密码与快捷键。',
+    kw: ['用户名', '昵称', '改密码', '退出登录', '快捷键', '授权目录', '个人授权目录'],
   },
   {
     id: 'backup',
@@ -76,6 +80,7 @@ const PANES = [
     //    就写这四个字 —— 它是**用户视角**的定位（这一栏管的是谁的数据），
     //    ⛔ 不是「只碰这个账号、不影响别人」那种口径解释。
     desc: '我的数据',
+    kw: ['导出', '导入', '备份', '恢复', '下载', '选择文件'],
   },
   // ---- 以下每一栏 = 一个模块：介绍 ＋ 它的开关 ＋ 它的设置分栏 ＋ 进入它 ----
   {
@@ -103,6 +108,7 @@ const PANES = [
     id: 'teamwork',
     label: '团队协作',
     desc: '好友、私聊与实时推送。',
+    kw: ['聊天', '好友', '私聊', '消息提醒', '本地记录'],
     mods: ['teamwork'],
     navId: 'nav-teamwork',
   },
@@ -138,6 +144,9 @@ const PANES = [
  * @type {string}
  */
 const DEFAULT_PANE = 'version';
+
+/** 「自动清理」那颗气泡里的全文（值只写「已开启」，为什么清收进气泡）。 @type {string} */
+const FK_NOTE = '删除项目时，会连它下面的任务一起清掉。';
 
 /**
  * 功能：本端要画的模块介绍卡 —— 「服务端清单 × 本端接线表（`desktop/modules.js`）」的交集里、
@@ -199,16 +208,16 @@ export function renderSettings() {
   body.innerHTML = `
     <nav class="set-nav" aria-label="设置分栏">
       ${panes.map((p) => navItemHtml(p)).join('')}
+      <div class="empty-hint" id="set-nav-empty" hidden>没有匹配的设置项</div>
     </nav>
     <div class="set-pane">
-      ${paneHeadHtml(state.setPane)}
       ${paneHtml(state.setPane, isAdmin)}
     </div>`;
   // ⭐ 版本 / 数据状态写在**页头**（「设置」标题旁边），不写在左菜单底部
   //    （「移动到设置旁边显示」）—— 它贴在菜单最底下时要扫到底才看见。
   const note = $('#set-head-note');
   if (note) {
-    note.textContent = `ZXDesk工作台 · v${(state.health && state.health.version) || '—'} · ${
+    note.textContent = `zx一站式数据管家 · v${(state.health && state.health.version) || '—'} · ${
       state.health && state.health.backend === 'sqlite' ? '数据正常' : '备用存储'
     }`;
   }
@@ -218,6 +227,10 @@ export function renderSettings() {
   }
   bindPane(state.setPane);
   mountContributedPane(state.setPane);
+  // 页头搜索框：绑定只做一次，筛选只切 `hidden` —— 两者都不重画这一屏
+  //    （重画会把输入框里的字与光标一起弄丢）。
+  bindSetSearch();
+  applySetFilter();
   // ⭐⭐ 第二轮：页头吸顶之后，左菜单的 `top` 要让开它（`--set-head-h`），
   //    并在滚起来的时候给页头补一条发丝线（滚到顶时不要那条线）。
   //    ⚠️ 量高度必须在**画完之后**同步量（`getBoundingClientRect` 会强制重排，这里每次重画只量一次）。
@@ -303,29 +316,19 @@ function navItemHtml(p) {
 }
 
 /**
- * 功能：右栏顶部的**栏头** —— 栏名 ＋ 一句话。
+ * 功能：短句留在页面上，全文收进那颗问号的气泡（`ui/hover-tip.css`）。
  *
- * 说明：⭐⭐ 设置页质检：从前只有模块栏有那句说明（`modulePaneHtml()` 里的 `.set-sec-desc`），
- *      应用级四栏一进去就是一张裸卡片，右栏顶部没有「我在哪一栏」的锚点；而模块栏的说明
- *      又写在**栏内第一个 `.set-sec-head`** 里，与栏名重复一遍。
- *      ⇒ 统一收到这里一份：**栏名与说明都由栏头出**，栏内不再重复标题。
- *      ⚠️ 说明文案住 `PANES` 的 `desc`（本端界面配置），⛔ 不再散在各 `*PaneHtml()` 里。
- *      ⭐⭐ 第四轮（「只简单介绍这个设置是干啥的即可（一句话介绍）」）：
- *      栏头**不再有图标**（除了屏头那颗齿轮，全局设置里一个图标都不留），
- *      那句说明也压成一句 —— 只回答「这一栏管什么」。
- *
- * @param {string} id - 当前分栏标识
- * @returns {string} 栏头 HTML（未知标识回空串）
+ * 说明：气泡里的文字同时是那颗按钮的可读名，所以不写 `aria-label`（写了会把全文盖掉）。
+ * @param {string} short - 页面上那句话（空串 ＝ 只出一个问号）
+ * @param {string} full - 气泡里的全文
+ * @returns {string} 短句 ＋ 那颗气泡按钮的 HTML
  */
-function paneHeadHtml(id) {
-  const p = PANES.find((x) => x.id === id);
-  if (!p) return '';
-  const desc = p.desc ? `<p class="set-pane-desc">${esc(p.desc)}</p>` : '';
-  return `
-    <div class="set-pane-head">
-      <h3>${esc(p.label)}</h3>
-      ${desc}
-    </div>`;
+function tipNoteHtml(short, full) {
+  return (
+    `${esc(short || '')}` +
+    `<button class="zx-tip" type="button"><span aria-hidden="true">?</span>` +
+    `<span class="zx-tip__bubble">${esc(full || '')}</span></button>`
+  );
 }
 
 /**
@@ -376,6 +379,100 @@ export function selectPane(id) {
 }
 
 /**
+ * 功能：取某一栏参与搜索的文字 —— 栏名、栏头那句说明、`kw` 里的同义词，
+ *      再加上它那几个模块的介绍卡与设置分栏的名字。
+ *
+ * 说明：右栏只画当前那一栏，别的分栏在 DOM 里根本不存在 ⇒ 没法像手机端那样按卡片正文筛，
+ *      只能按「这一栏此刻已知的文字」建索引。模块那一栏的索引来自接线表（不需要先渲染）。
+ * @param {Object} p - `PANES` 里的一条
+ * @returns {string} 小写文本
+ */
+function paneSearchText(p) {
+  const parts = [p.label, p.desc || '', ...(p.kw || [])];
+  if (p.mods) {
+    for (const it of groupCards(p)) {
+      parts.push(it.title, it.card.sub || '', it.card.desc || '', it.card.tip || '');
+      for (const s of it.subs || []) parts.push(s.label);
+    }
+    for (const d of groupPanes(p)) parts.push(d.settingsPane.label);
+  }
+  return parts.join(' ').toLowerCase();
+}
+
+/**
+ * 功能：按页头搜索框里的词把左菜单收起来 —— 只切 `hidden`，不重画、不取数。
+ *
+ * 说明：输入是纯前端过滤，所以每敲一个字都不该重建节点（重建会丢光标，表现是「只能打一个字」）。
+ *      分组线与「模块」组标题在筛选中一并收起：它们只在完整清单里才有意义。
+ * @returns {void}
+ */
+function applySetFilter() {
+  const nav = document.querySelector('#settings-body .set-nav');
+  if (!nav) return;
+  const q = String(state.setQuery || '')
+    .trim()
+    .toLowerCase();
+  let shown = 0;
+  for (const btn of nav.querySelectorAll('.set-nav-item')) {
+    const p = PANES.find((x) => x.id === btn.dataset.pane);
+    const hit = !q || (p ? paneSearchText(p).includes(q) : false);
+    btn.classList.toggle('hidden', !hit);
+    if (hit) shown++;
+  }
+  for (const el of nav.querySelectorAll('.set-nav-sep, .set-nav-group')) el.classList.toggle('hidden', !!q);
+  const empty = document.getElementById('set-nav-empty');
+  // 这一句用 `hidden` **属性**（不是类）：节点在模板里就带着它，属性与类各改一半会永远看不到提示
+  if (empty) empty.hidden = !q || shown > 0;
+  const box = document.getElementById('set-search');
+  if (box) box.classList.toggle('is-filled', !!q);
+}
+
+/**
+ * 功能：把搜索词清空并让左菜单恢复完整。
+ * @returns {void}
+ */
+function clearSetSearch() {
+  state.setQuery = '';
+  const input = document.getElementById('set-q');
+  if (input) input.value = '';
+  applySetFilter();
+}
+
+/**
+ * 功能：给页头搜索框挂输入 / 回车 / 清空 —— 幂等，重复调用不会叠加监听。
+ *
+ * 说明：回车落到**第一个命中的分栏**（等于「快速定位」），Esc 清空当前词。
+ *      框是静态骨架，节点身份不变，所以这里用 `dataset` 记一次挂没挂过。
+ * @returns {void}
+ */
+function bindSetSearch() {
+  const input = document.getElementById('set-q');
+  if (!input || input.dataset.bound === '1') return;
+  input.dataset.bound = '1';
+  input.addEventListener('input', () => {
+    state.setQuery = input.value;
+    applySetFilter();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      clearSetSearch();
+      return;
+    }
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const first = document.querySelector('#settings-body .set-nav-item:not(.hidden)');
+    if (first) selectPane(first.dataset.pane);
+  });
+  const clear = document.getElementById('set-q-clear');
+  if (clear)
+    clear.addEventListener('click', () => {
+      clearSetSearch();
+      input.focus();
+    });
+}
+
+/**
  * 功能：按分栏标识取右侧内容的 HTML。
  * @param {string} id - 分栏标识
  * @param {boolean} isAdmin - 当前账号是不是管理员
@@ -420,22 +517,24 @@ const groupPanes = (p) => slotPanes().filter((d) => (p.mods || []).includes(d.na
 function modulePaneHtml(p) {
   const cards = groupCards(p);
   const panes = groupPanes(p);
-  // ⭐⭐ 设置页质检：栏名与那句介绍**由栏头统一出**（`paneHeadHtml()`）—— 从前这里又画一遍，
-  //    于是右栏顶部「模块名 ＋ 一句介绍」出现两次，中间还夹着「前往」那颗行。
+  // ⭐⭐ 栏名只由左菜单出：右栏顶部**不画栏头**（栏内也不再重复一遍栏名）。
   //    ⚠️ 卡片（开关）与模块设置分栏各占一个 `.set-sec`，**分节标题只在真有第二块时才写**
   //    （一栏里只有一张卡时，那个空标题只占一行、不说明任何事）。
-  const goto = p.navId
+  const gotoRow = p.navId
     ? `
-    <button id="set-goto-${esc(p.id)}" class="set-row set-row-go" type="button">
-      <span class="set-main"><b>进入「${esc(p.label)}」</b></span>
-      <span class="set-val">前往 ›</span>
-    </button>`
+      <div class="set-row set-row-go">
+        <span class="set-main"><b>进入「${esc(p.label)}」</b></span>
+        <button id="set-goto-${esc(p.id)}" class="zx-gloss zx-gloss--sm" type="button">前往</button>
+      </div>`
     : '';
+  // 组标题在卡**外**（参考图：标题是卡片上方的灰字，不是卡里的一行）
   const cardsHtml = cards.length
-    ? `<div class="set-sec">${panes.length ? '<div class="set-sec-head">功能开关</div>' : ''}${cards
+    ? `${panes.length ? '<div class="set-sec-head">功能开关</div>' : ''}<div class="set-sec">${cards
         .map((it) => moduleCardHtml(it))
-        .join('')}</div>`
-    : '';
+        .join('')}${gotoRow}</div>`
+    : gotoRow
+      ? `<div class="set-sec">${gotoRow}</div>`
+      : '';
   const panesHtml = panes
     .map((d) => {
       // ⚠️ 分节标题 = 那一栏的名字；**名字里已经带「设置」的（「AI 设置」）不再重复一次**
@@ -446,15 +545,15 @@ function modulePaneHtml(p) {
       const label = /设置$/.test(d.settingsPane.label) ? d.settingsPane.label : `${d.settingsPane.label}设置`;
       const head = d.settingsPane.label === p.label ? '' : `<div class="set-sec-head">${esc(label)}</div>`;
       return `
+    ${head}
     <div class="set-sec">
-      ${head}
       <div class="panel-card" data-slot-pane="${esc(d.settingsPane.id)}">
         <div class="es-text">正在读取…</div>
       </div>
     </div>`;
     })
     .join('');
-  return `${goto}${cardsHtml}${panesHtml}`;
+  return `${cardsHtml}${panesHtml}`;
 }
 
 /**
@@ -472,20 +571,20 @@ function modulePaneHtml(p) {
  */
 function logsPaneHtml() {
   return `
+    <div class="set-sec-head">日志</div>
     <div class="set-sec">
-      <div class="set-sec-head">日志</div>
       <div class="panel-card">
         <div class="log-row">
           <span class="log-row-tag">日志文件夹</span>
           <code class="log-path" id="log-dir-path">正在读取…</code>
-          <button class="btn btn-line btn-sm" type="button" id="log-copy-dir">复制路径</button>
+          <button class="zx-gloss zx-gloss--sm" type="button" id="log-copy-dir">复制路径</button>
         </div>
         <div class="log-files" id="log-files"></div>
       </div>
       <div class="panel-card" style="margin-top: 12px">
         <div class="log-row">
           <span class="log-row-tag" id="log-now">正在读取…</span>
-          <button class="btn btn-line btn-sm" type="button" id="log-refresh">刷新</button>
+          <button class="zx-gloss zx-gloss--sm" type="button" id="log-refresh">刷新</button>
         </div>
         <pre class="log-view" id="log-view"></pre>
       </div>
@@ -605,8 +704,8 @@ function keysPaneHtml() {
     [['Esc'], '关闭弹窗 / 取消当前操作'],
   ];
   return `
+    <div class="set-sec-head">快捷键</div>
     <div class="set-sec">
-      <div class="set-sec-head">快捷键</div>
       <div class="panel-card">
         <dl class="kv-grid">
           ${rows
@@ -623,17 +722,10 @@ function keysPaneHtml() {
 //   ⛔ 别把它加回来 —— 同一颗开关出现在两处，而「模块功能」这个名字本身也已经不在 `PANES` 里了。
 
 /**
- * 功能：渲染一块模块介绍卡 —— 图标 + 名称与副标题 + 功能行 + 数据行 +（有的话）安全提醒 + 开关。
+ * 功能：模块介绍卡 —— 名称 ＋ 一句话 ＋ 右侧开关（声明了 `card.settings` 的多一颗「设置」）。
  *
- * 说明：⭐ 整块就是一个按钮（与 `set-row` 同一手法），所以点介绍文字也能翻开关。
- *      ⭐⭐ 0.8.24 任务四：声明了 `card.settings` 的模块走**另一支** —— 卡上多一颗「设置」，
- *      卡片本身从 `<button>` 换成 `<div>`（HTML 不许按钮套按钮），可点与键盘可达性照旧。
- *      ⚠️ 「数据行」那句话对所有模块**逐字相同**，所以只写在这里一份，别复制进接线表。
- *      ⚠️ `tip` 允许为空串（课表 / 收藏夹没有安全提醒要写）—— 空的那一行**整个不渲染**，
- *      别留一个空的 `<span class="mod-tip">` 在那里占位。
- *      ⚠️ **卡上不写「关掉会怎样」**（纠正）：「关闭不会删除数据」那句话原本在
- *      点开关时弹出的确认框里，0.4.1 第四轮连确认框一起撤了（见文件头 ④）—— 卡片只讲这个功能是什么。
- *      ⚠️ 名字 / 图标优先取接线表，没写就回落 `module.json`（`moduleItems()` 已经算好，见 `core/modules.js`）。
+ * ⭐ 卡本身**不是按键**：左边是介绍、右边才是开关。
+ * ⚠️ `tip` 为空串时整行不渲染；名字 / 图标优先取接线表，没写回落 `module.json`。
  *
  * @param {Object} it - `moduleItems()` 的一条（含 `card` / `icon` / `title` / `on`）
  * @returns {string} 卡片 HTML
@@ -647,6 +739,12 @@ function moduleCardHtml(it) {
   //    ⚠️ `tip` 只留给**真会伤到人**的那两句（主密码忘了打不开 / 内容会发给 AI 服务）——
   //    其余模块的提醒是功能讲解，按这一轮的口径撤掉（两端接线表同时改，见 `module-ui.test.js`）。
   const tip = it.card.tip ? `<span class="mod-tip">${esc(it.card.tip)}</span>` : '';
+  // ⚠️ 卡本身**不是按键**：左边是介绍、右边才是开关（整块可点会让一屏看着全是按键）。
+  //    开关自己是一颗真按钮，`bindPane()` 按 `.mod-switch` 找它挂处理。
+  const swBtn = (on, label) =>
+    `<button class="set-switch mod-switch${on ? ' on' : ''}" type="button" role="switch" aria-checked="${on}" aria-label="${esc(
+      label,
+    )}"><i></i></button>`;
   // ⭐⭐ 0.8.13：**带子开关清单**的模块（目前只有 `time`「番茄钟与日程表」）
   //    ⇒ 一张卡上画 **N 行**，每行各自翻**自己那一个键**（⛔ 绝不一次提交两个：会把另一台设备
   //    刚改的值覆盖掉）。⚠️ 外层**不能再用 `<button>`** —— 里面还有按钮，HTML 不允许嵌套按钮。
@@ -654,11 +752,13 @@ function moduleCardHtml(it) {
     const rows = it.subs
       .map(
         (s) => `
-        <button id="${it.card.id}-${s.field}" class="mod-subrow" type="button">
+        <div class="mod-subrow">
           <span class="mod-subname">${esc(s.label)}</span>
           <span class="mod-state">${s.on ? '已开启' : '已关闭'}</span>
-          <span class="set-switch${s.on ? ' on' : ''}" aria-hidden="true"><i></i></span>
-        </button>`,
+          <button id="${it.card.id}-${s.field}" class="set-switch${s.on ? ' on' : ''}" type="button" role="switch" aria-checked="${s.on}" aria-label="${esc(
+            s.label,
+          )}"><i></i></button>
+        </div>`,
       )
       .join('');
     return `
@@ -681,29 +781,49 @@ function moduleCardHtml(it) {
   //    并补 `role="button"` / `tabindex="0"` / 回车那两条，把原来 `<button>` 白送的键盘可达性还回来。
   if (it.card.settings) {
     return `
-    <div id="${it.card.id}" class="mod-card${it.on ? '' : ' off'}" role="button" tabindex="0">
+    <div id="${it.card.id}" class="mod-card${it.on ? '' : ' off'}">
       <span class="mod-main">
         <span class="mod-title"><b>${esc(it.title)}</b><small>${esc(it.card.sub || '')}</small></span>
         <span class="mod-desc">${esc(it.card.desc)}</span>
         ${tip}
       </span>
       <span class="mod-side">
-        <button id="${it.card.id}-set" class="btn btn-subtle btn-sm mod-set" type="button" data-mod-settings="${esc(
+        <button id="${it.card.id}-set" class="zx-gloss zx-gloss--sm mod-set" type="button" data-mod-settings="${esc(
           it.name,
         )}" title="打开「${esc(it.title)}」的设置">设置</button>
-        <span class="set-switch${it.on ? ' on' : ''}" aria-hidden="true"><i></i></span>
+        ${swBtn(it.on, it.title)}
       </span>
     </div>`;
   }
   return `
-    <button id="${it.card.id}" class="mod-card${it.on ? '' : ' off'}" type="button">
+    <div id="${it.card.id}" class="mod-card${it.on ? '' : ' off'}">
       <span class="mod-main">
         <span class="mod-title"><b>${esc(it.title)}</b><small>${esc(it.card.sub || '')}</small></span>
         <span class="mod-desc">${esc(it.card.desc)}</span>
         ${tip}
       </span>
-      <span class="set-switch${it.on ? ' on' : ''}" aria-hidden="true"><i></i></span>
-    </button>`;
+      ${swBtn(it.on, it.title)}
+    </div>`;
+}
+
+/**
+ * 功能：一张**卡片** —— 白卡 ＋ 卡头（块名 ＋ 可选的右侧动作）＋ 正文。
+ *
+ * 说明：一栏里几件事各占一张卡时用它（版本数据栏就是三段：数据目录 / 软件状态 / 各端最新版本），
+ *      块名放在**卡里**的第一行：栏名已经由左菜单出，卡里再写一遍就重了。
+ * @param {string} title - 卡头文字
+ * @param {string} body - 卡里的内容（HTML）
+ * @param {string} [headExtra] - 卡头右侧的动作（HTML，如「检查更新」按钮）
+ * @returns {string} 卡片 HTML
+ */
+function cardHtml(title, body, headExtra) {
+  return `
+    <div class="set-sec">
+      <div class="panel-card">
+        <div class="card-head"><b>${esc(title)}</b>${headExtra || ''}</div>
+        ${body}
+      </div>
+    </div>`;
 }
 
 /**
@@ -726,7 +846,7 @@ function dataPaneHtml(isAdmin) {
   const h = state.health || {};
   const backend =
     h.backend === 'sqlite'
-      ? '数据库文件（正常）'
+      ? 'SQLite'
       : h.backend === 'json'
         ? 'JSON 文件（数据库不可用时的备用方式）'
         : '未知';
@@ -735,27 +855,15 @@ function dataPaneHtml(isAdmin) {
         <dt>应用版本</dt><dd>v${esc(h.version || '—')}${versionBadgeHtml()}</dd>
         <dt>存储后端</dt><dd>${backend}</dd>
       </dl>`;
-  const note = `
-      <div class="sec-note" style="margin-top: 12px; line-height: 1.7; font-size: 12px; color: var(--text-2)">
-        数据库保存在NAS中，按账号存取数据
-      </div>`;
   if (!isAdmin) {
-    return `
-    <div class="set-sec">
-      <div class="panel-card">${base}${note}</div>
-      ${versionsCardHtml()}
-    </div>`;
+    return `${cardHtml('软件状态', base)}${versionsCardHtml()}`;
   }
   const s = state.storage;
   if (!s) {
     const why = state.storageError
       ? `读不到这些信息：${esc(state.storageError)}（点左下角「↻ 刷新」可以再试一次）`
       : '正在读取…';
-    return `
-    <div class="set-sec">
-      <div class="panel-card">${base}<div class="es-text" style="margin-top: 12px">${why}</div></div>
-      ${versionsCardHtml()}
-    </div>`;
+    return `${cardHtml('数据目录', `<div class="es-text">${why}</div>`)}${cardHtml('软件状态', base)}${versionsCardHtml()}`;
   }
   const warn = [];
   if (s.schemaUpgradeSkipped) {
@@ -770,32 +878,32 @@ function dataPaneHtml(isAdmin) {
       )}</div>`,
     );
   }
-  return `
-    <div class="set-sec">
-      <div class="panel-card">
-        <div class="path-row">
+  const dirCard = cardHtml(
+    '数据目录',
+    `<div class="path-row">
           <code id="storage-path" class="path-text" title="数据位置（NAS 上的文件夹）">${esc(s.dataDir || '—')}</code>
           ${s.location && s.location.custom ? `<span class="loc-badge">${esc(LOC_TEXT.CUSTOM)}</span>` : ''}
-          <button id="btn-copy-path" class="btn btn-subtle btn-sm" type="button">复制路径</button>
+          <button id="btn-copy-path" class="zx-gloss zx-gloss--sm" type="button">复制路径</button>
         </div>
-        <div class="loc-note">${esc(LOC_TEXT.MOVE_DISABLED)}</div>
-        <div class="loc-lead">${esc(LOC_TEXT.LEAD)}</div>
+        <div class="loc-note">${tipNoteHtml(LOC_TEXT.MOVE_SHORT, LOC_TEXT.MOVE_DISABLED)}</div>
         ${dbRowsHtml(s.databases)}
-        ${walNoteHtml()}
-        <dl class="kv-grid">
+        <div class="loc-wal">${tipNoteHtml(LOC_TEXT.WAL_SHORT, LOC_TEXT.WAL)}</div>`,
+  );
+  const statusCard = cardHtml(
+    '软件状态',
+    `<dl class="kv-grid">
           <dt>应用版本</dt><dd>v${esc(h.version || '—')}</dd>
           <dt>数据存放方式</dt><dd>${backend}</dd>
           <dt>读写方式</dt><dd>${esc(
-            s.journalMode === 'wal' ? '正常（读写并行，互不阻塞）' : s.journalMode ? '未开启（常见于网络共享盘）' : '—',
+            s.journalMode === 'wal' ? '异步读写' : s.journalMode ? '未开启（常见于网络共享盘）' : '—',
           )}</dd>
-          <dt>自动清理</dt><dd>${s.foreignKeys ? '已开启（删除项目时连它下面的任务一起清掉）' : '未开启'}</dd>
+          <dt>自动清理</dt><dd>${s.foreignKeys ? `已开启${tipNoteHtml('', FK_NOTE)}` : '未开启'}</dd>
           <dt>数据结构版本</dt><dd>v${esc(String(s.schemaVersion))}</dd>
           <dt>升级自动备份</dt><dd>${s.backupFiles && s.backupFiles.length ? `${s.backupFiles.length} 份` : '暂无'}</dd>
         </dl>
-        ${warn.join('')}
-      </div>
-      ${versionsCardHtml()}
-    </div>`;
+        ${warn.join('')}`,
+  );
+  return `${dirCard}${statusCard}${versionsCardHtml()}`;
 }
 
 /**
@@ -842,7 +950,7 @@ function versionBadgeHtml() {
 function versionsCardHtml() {
   const v = state.versions;
   const busy = !!state.versionsBusy;
-  const btn = `<button id="btn-check-version" class="btn btn-subtle btn-sm" type="button"${
+  const btn = `<button id="btn-check-version" class="zx-gloss zx-gloss--sm" type="button"${
     busy ? ' disabled' : ''
   }>${busy ? '检查中…' : '检查更新'}</button>`;
   let body;
@@ -875,11 +983,7 @@ function versionsCardHtml() {
         v.fromCache ? '（10 分钟内再点不会重复联网）' : ''
       }</div>`;
   }
-  return `
-      <div class="panel-card" style="margin-top: 12px">
-        <div class="ver-head"><b>各端最新版本</b>${btn}</div>
-        ${body}
-      </div>`;
+  return cardHtml('各端最新版本', body, btn);
 }
 
 /**
@@ -916,7 +1020,7 @@ async function checkVersions() {
  * @returns {string} 该栏的 HTML
  */
 function accountPaneHtmlWrap() {
-  // ⭐ 设置页质检：栏名与介绍由栏头出（`paneHeadHtml()`），这里只保留「快捷键」这个**真子节**的标题。
+  // ⭐ 栏名由左菜单出（右栏不画栏头），这里只保留「快捷键」这个**真子节**的标题。
   return `
     <div class="set-sec">
       ${accountPaneHtml()}
@@ -935,11 +1039,13 @@ function accountPaneHtmlWrap() {
  * @returns {string} 该栏的 HTML
  */
 function membersPaneHtml() {
-  return `
-    <div class="set-sec">
-      <div class="set-sec-head">成员账号</div>
-      <div id="admin-body">${state.adminUsers ? '' : '<div class="es-text">正在读取成员…</div>'}</div>
-    </div>`;
+  // ⚠️ 容器只是**落位**：两张卡（成员 / 成员账号）都由 `renderAdmin()` 画进 `#admin-body`，
+  //    所以这里不再套一层 `.set-sec` —— 套了就是「卡片套卡片」。
+  return `<div id="admin-body">${
+    state.adminUsers
+      ? ''
+      : '<div class="set-sec"><div class="panel-card"><div class="es-text">正在读取成员…</div></div></div>'
+  }</div>`;
 }
 
 /**
@@ -954,17 +1060,15 @@ function membersPaneHtml() {
  */
 function backupPaneHtml() {
   return `
+    <div class="set-sec-head">我的数据</div>
     <div class="set-sec">
-      <button id="set-export" class="set-row" type="button">
-        <span class="set-main"><b>导出我的数据</b><small>下载一份文件，里面是你的项目、任务、课表、收藏、硬件和密码</small></span>
-        <span class="set-val">下载</span>
-      </button>
-      <button id="set-import" class="set-row" type="button">
-        <span class="set-main"><b>导入我的数据</b><small>把一份备份放回你的账号，可以「合并」或「替换」</small></span>
-        <span class="set-val">选择文件</span>
-      </button>
-      <div class="sec-note" style="margin-top: 12px; line-height: 1.7; font-size: 12px; color: var(--text-2)">
-        要备份或还原<b>整个系统</b>（包括全部账号），去左菜单的「管理员设置」。
+      <div class="set-row">
+        <span class="set-main"><b>导出我的数据</b><small>项目、任务、课表、收藏、硬件和密码</small></span>
+        <button id="set-export" class="zx-gloss zx-gloss--sm" type="button">下载</button>
+      </div>
+      <div class="set-row">
+        <span class="set-main"><b>导入我的数据</b><small>合并或替换，只影响你自己的账号</small></span>
+        <button id="set-import" class="zx-gloss zx-gloss--sm" type="button">选择文件</button>
       </div>
     </div>`;
 }
@@ -979,24 +1083,22 @@ function backupPaneHtml() {
  */
 function orgPaneHtml() {
   return `
+    <div class="set-sec-head">整体备份</div>
     <div class="set-sec">
-      <div class="set-sec-head">整体备份</div>
-      <button id="set-org-export" class="set-row" type="button">
-        <span class="set-main"><b>导出整体备份</b><small>下载全部账号的全部数据，用来整机搬家或留底</small></span>
-        <span class="set-val">下载</span>
-      </button>
-      <button id="set-org-restore" class="set-row danger" type="button">
-        <span class="set-main"><b>恢复整体备份</b><small>用备份把现在的数据整个换掉，做完收不回来</small></span>
-        <span class="set-val">危险</span>
-      </button>
+      <div class="set-row">
+        <span class="set-main"><b>导出整体备份</b><small>全部账号的全部数据，用来整机搬家或留底</small></span>
+        <button id="set-org-export" class="zx-gloss zx-gloss--sm" type="button">下载</button>
+      </div>
       ${migrateRowHtml()}
-      <div class="set-note warn" style="margin-top: 12px">
-        这一栏会影响<b>所有人</b>：导出的备份里有全部账号和密码，等于整个系统的钥匙，请离线收好；
-        还原会用备份把现在的数据整个换掉 —— 备份里没有的账号会被删掉，所以要你手打「恢复」两个字才放行。${
-          MIGRATE_ENABLED
-            ? '「迁移记账数据」动的是文件的存放位置，做完也收不回来，所以要你手打「迁移」两个字才放行。'
-            : ''
-        }
+    </div>
+    <div class="set-sec-head">危险操作</div>
+    <div class="set-sec set-sec--danger">
+      <div class="set-row danger">
+        <span class="set-main"><b>恢复整体备份</b><small>用备份整个换掉现有数据，备份里没有的账号会被删掉</small></span>
+        <button id="set-org-restore" class="zx-gloss zx-gloss--sm" type="button">恢复</button>
+      </div>
+      <div class="set-note warn">
+        影响<b>所有人</b>，做完收不回来：要手打「恢复」两个字才放行。
       </div>
     </div>`;
 }
@@ -1021,10 +1123,10 @@ const MIGRATE_ENABLED = false;
 function migrateRowHtml() {
   if (!MIGRATE_ENABLED) return '';
   return `
-      <button id="set-org-migrate" class="set-row danger" type="button">
+      <div class="set-row danger">
         <span class="set-main"><b>迁移记账数据</b><small>把 1 期记在主库里的记账数据搬进独立的记账库；可以重跑，不会重复搬</small></span>
-        <span class="set-val">危险</span>
-      </button>`;
+        <button id="set-org-migrate" class="zx-gloss zx-gloss--sm" type="button">危险</button>
+      </div>`;
 }
 
 /**
@@ -1066,24 +1168,17 @@ function bindPane(id) {
     for (const it of items) {
       const node = document.getElementById(it.card.id);
       if (!node) continue;
-      node.addEventListener('click', (e) => {
-        const set = e.target.closest('[data-mod-settings]');
-        if (set) {
+      // 卡片本身不可点：只有右侧那颗开关按钮翻状态（键盘可达性也由它自己带）
+      const sw = node.querySelector('.mod-switch');
+      if (sw) sw.addEventListener('click', () => toggleModule(it));
+      const set = node.querySelector('[data-mod-settings]');
+      if (set)
+        set.addEventListener('click', () => {
           // ⚠️ 打不开要说话：模块被删掉 / 约定文件缺失时 `openModuleSettings()` 回 false
           openModuleSettings('desktop', set.getAttribute('data-mod-settings')).then((ok) => {
             if (!ok) toast(`${it.title}的设置打不开 —— 请刷新页面重试`);
           });
-          return;
-        }
-        toggleModule(it);
-      });
-      // ⚠️ 卡片从 `<button>` 换成 `<div>` 之后，回车 / 空格翻开关要自己接（原来那是浏览器白送的）
-      node.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
-        if (e.target.closest('[data-mod-settings]')) return;
-        e.preventDefault();
-        toggleModule(it);
-      });
+        });
     }
     // ⭐ 0.8.13：带**子开关清单**的模块（目前只有 `time`）——
     //    一张卡上的 N 行**各自翻自己那一个键**（⛔ 绝不一次提交两个）。

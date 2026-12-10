@@ -5,7 +5,7 @@
  * 与 `bookmark_tag_links`（书签 × 分类的多对多关联），并给出各自的 DDL 生成器、
  * @author zx
  * @date   2026-09-12
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/14-网址收藏夹.md、docs/公共/开发方案/03-网址收藏夹-1期.md
  */
 module.exports = {

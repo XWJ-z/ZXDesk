@@ -5,7 +5,7 @@
  * `asset_groups`：**一棵树**（`parent_id` 分层）—— 第一层 = 子模块（生活记账 / 数码管理 /
  * @author zx
  * @date   2026-10-02
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/26-个人资产管理.md、docs/公共/开发方案/30-个人资产管理.md
  */
 module.exports = {

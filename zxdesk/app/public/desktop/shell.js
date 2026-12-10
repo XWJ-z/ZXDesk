@@ -8,7 +8,7 @@
  *
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/07-前端-电脑版与手机版.md、13-决策记录.md（决策 76）、
  */
 
@@ -826,6 +826,9 @@ export const VIEW_NODES = {
   board: '#board-view',
   search: '#search-view',
   settings: '#settings-view',
+  // 关于我们（整屏，入口在侧栏底部那颗「ⓘ 关于我们」）。
+  //    ⚠️ 必须在表里 —— 否则 `showView('about')` 的 forEach 不遍历它 ⇒ `hidden` 永远摘不掉 ⇒ 整屏空白。
+  about: '#about-view',
   // **课表 / 番茄钟 / 行程三块并成一个模块** `time`「番茄钟与日程表」——
   //    屏名统一成 `time`，三个子屏是这一屏里的 pane（`#time-timetable` / `#time-pomodoro` /
   //    `#time-trip`），显隐由 `modules/time/home-desktop.js` 管，⛔ 不进这张表。

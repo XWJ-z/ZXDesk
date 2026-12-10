@@ -5,7 +5,7 @@
  * （SQLite 优先、失败降级 JSON、库文件本来就在却打不开时转只读）、写闸门 `_assertWritable()`、
  * @author zx
  * @date   2026-09-11
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/架构文档/02-存储层与数据模型.md
  */
 
@@ -14,6 +14,7 @@ const json = require('./backend/json.js');
 const { OPS, MERGED_OPS } = require('./backend/index.js');
 const { SCHEMA } = require('./constants.js');
 const { registry } = require('../../modules/registry.js');
+const { layoutOf } = require('../paths.js');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -118,6 +119,8 @@ function makeStore(APP_VERSION) {
       this.appVersion = APP_VERSION;
       this.dataDir = dataDir;
       fs.mkdirSync(dataDir, { recursive: true });
+      // 目录布局（附件 / 日志 / 备份的落点）—— ⛔ 业务方法不自己拼这些子目录名
+      this.paths = layoutOf(dataDir);
       this.dbFile = path.join(dataDir, 'zxdesk.db');
       this.jsonFile = path.join(dataDir, 'zxdesk.json');
       // 第二个库（记账模块的全部表）—— 四个格子里「文件路径」的两个

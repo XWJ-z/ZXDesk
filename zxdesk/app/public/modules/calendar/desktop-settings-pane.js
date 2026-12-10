@@ -7,7 +7,7 @@
  *
  * @author zx
  * @date   2026-09-29
- * @since 0.9.7
+ * @since 0.9.9
  * 相关：docs/公共/开发方案/26-看板日历视图.md、docs/公共/架构文档/07-前端-电脑版与手机版.md、13-决策记录.md（决策 77）
  */
 
@@ -30,18 +30,17 @@ export function render() {
   // ⚠️ 第四轮（「移除除了设置的齿轮图标外的所有图标」）：这一行原来带一颗 🗓，
   //    连同右边那句「打开之后…随时可以切」的讲解一并收掉 —— 只留「名称 ＋ 一句说明」。
   box.innerHTML = `
-    <button id="cal-default-view" class="set-row" type="button" aria-pressed="false">
+    <div class="set-row">
       <span class="set-main"><b>默认使用日历视图</b><small>进首页看板默认停在日历。</small></span>
-      <span class="set-switch" aria-hidden="true"><i></i></span>
-    </button>`;
-  const btn = box.querySelector('#cal-default-view');
-  const sw = btn.querySelector('.set-switch');
+      <button id="cal-default-view" class="set-switch" type="button" role="switch" aria-checked="false" aria-label="默认使用日历视图"><i></i></button>
+    </div>`;
+  const sw = box.querySelector('#cal-default-view');
   /** 当前值 —— ⚠️ 住在闭包里（⛔ 不用模块级 `let`：这个分栏会被反复挂载，模块级变量会串状态） */
   let cur = '';
-  /** 功能：把当前值画到整行与那颗药丸上。 @returns {void} */
+  /** 功能：把当前值画到那颗开关上。 @returns {void} */
   const paint = () => {
     const on = cur === VIEW_CAL;
-    btn.setAttribute('aria-pressed', String(on));
+    sw.setAttribute('aria-checked', String(on));
     sw.classList.toggle('on', on);
   };
   paint();
@@ -54,7 +53,7 @@ export function render() {
     })
     .catch((e) => toast(e.message, true));
 
-  btn.addEventListener('click', async () => {
+  sw.addEventListener('click', async () => {
     try {
       // ⚠️ 画的是**服务端确认之后**的值（不是「点一下先翻过去」）：存失败时不会停在假状态
       cur = await writeDefaultView(cur === VIEW_CAL ? VIEW_LIST : VIEW_CAL);

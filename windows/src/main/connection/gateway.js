@@ -9,6 +9,8 @@ export const GATEWAY_PAGE = Object.freeze({
   APP: 'APP',
   LOGIN_REQUIRED: 'LOGIN_REQUIRED',
   ACCESS_CODE: 'ACCESS_CODE',
+  /** 网关对这个路径回「Not Found」：地址 / 端口不对，或 NAS 上的应用没起来。 */
+  NOT_FOUND: 'NOT_FOUND',
   UNKNOWN: 'UNKNOWN',
 });
 
@@ -28,12 +30,23 @@ export function isAccessCode(body) {
   return ACCESS_CODE_MARKERS.some((marker) => head.includes(marker));
 }
 
+/**
+ * 网关的「Not Found」：纯文本、极短、不是网页。
+ * ⚠️ 只有纯文本才算 —— 真页面里的「未找到」是业务文案，不能因此判成地址错。
+ */
+export function isNotFoundPage(body) {
+  const text = String(body ?? '').trim();
+  if (!text || text.startsWith('<') || text.length > 200) return false;
+  return /^(404\s*)?not\s*found$/i.test(text) || /^404\b/i.test(text);
+}
+
 export function classifyGatewayBody(body) {
   const text = String(body ?? '');
   if (!text.trim()) return GATEWAY_PAGE.UNKNOWN;
   if (isInvalidToken(text)) return GATEWAY_PAGE.LOGIN_REQUIRED;
   if (isAccessCode(text)) return GATEWAY_PAGE.ACCESS_CODE;
   if (isPage(text)) return GATEWAY_PAGE.APP;
+  if (isNotFoundPage(text)) return GATEWAY_PAGE.NOT_FOUND;
   return GATEWAY_PAGE.UNKNOWN;
 }
 
@@ -94,6 +107,8 @@ export const PROBE_SCRIPT = `(function(){
     }
     if (/访问码|访问口令|access\\s*code/i.test(t)) return 'ACCESS_CODE';
     if (/invalid\\s*token/i.test(t)) return 'LOGIN_REQUIRED';
+    var plain = t.trim();
+    if (plain.length <= 200 && !/^</.test(plain) && /^(404\\s*)?not\\s*found$/i.test(plain)) return 'NOT_FOUND';
     return 'OTHER';
   } catch (e) { return 'EMPTY'; }
 })()`;
@@ -108,6 +123,7 @@ export function classifyProbeResult(raw) {
   if (tag === 'APP') return GATEWAY_PAGE.APP;
   if (tag === 'ACCESS_CODE') return GATEWAY_PAGE.ACCESS_CODE;
   if (tag === 'LOGIN_REQUIRED') return GATEWAY_PAGE.LOGIN_REQUIRED;
+  if (tag === 'NOT_FOUND') return GATEWAY_PAGE.NOT_FOUND;
   if (tag === 'OTHER' || tag === 'EMPTY') return GATEWAY_PAGE.UNKNOWN;
   return classifyGatewayBody(text);
 }
